@@ -8,9 +8,8 @@ export interface Telescope {
   aperture: number
   /** Фокусна відстань, мм */
   focalLength: number
-  /** Орієнтовна ціна комплекту, ₴ */
-  priceFrom: number
-  priceTo: number
+  /** Запит для пошуку моделі в магазинах (ціни див. prices.ts) */
+  searchQuery: string
   /** Оцінки 1–5 */
   ratings: {
     portability: number
@@ -32,8 +31,7 @@ export const TELESCOPES: Telescope[] = [
     type: 'Рефрактор',
     aperture: 70,
     focalLength: 700,
-    priceFrom: 3000,
-    priceTo: 5000,
+    searchQuery: 'телескоп рефрактор 70/700',
     ratings: { portability: 4, deepSky: 1, planetary: 3, ease: 5 },
     summary: 'Простий лінзовий телескоп для першого знайомства з небом.',
     pros: [
@@ -58,8 +56,7 @@ export const TELESCOPES: Telescope[] = [
     type: 'Рефлектор Ньютона',
     aperture: 130,
     focalLength: 650,
-    priceFrom: 7000,
-    priceTo: 12000,
+    searchQuery: 'телескоп рефлектор Ньютона 130/650',
     ratings: { portability: 3, deepSky: 3, planetary: 3, ease: 3 },
     summary: 'Найкраще співвідношення ціни й апертури для початківця.',
     pros: [
@@ -84,8 +81,7 @@ export const TELESCOPES: Telescope[] = [
     type: 'Максутов-Кассегрен',
     aperture: 102,
     focalLength: 1300,
-    priceFrom: 12000,
-    priceTo: 20000,
+    searchQuery: 'телескоп Максутов-Кассегрен 102/1300',
     ratings: { portability: 4, deepSky: 2, planetary: 5, ease: 4 },
     summary: 'Компактний «планетник» з високим контрастом і без юстування.',
     pros: [
@@ -110,8 +106,7 @@ export const TELESCOPES: Telescope[] = [
     type: 'Добсон',
     aperture: 200,
     focalLength: 1200,
-    priceFrom: 16000,
-    priceTo: 26000,
+    searchQuery: 'телескоп Добсон 200/1200',
     ratings: { portability: 2, deepSky: 5, planetary: 4, ease: 3 },
     summary: 'Класичний вибір «апертура за гроші» для глибокого космосу.',
     pros: [
@@ -136,8 +131,7 @@ export const TELESCOPES: Telescope[] = [
     type: 'Добсон',
     aperture: 250,
     focalLength: 1200,
-    priceFrom: 28000,
-    priceTo: 45000,
+    searchQuery: 'телескоп Добсон 250/1200',
     ratings: { portability: 1, deepSky: 5, planetary: 4, ease: 2 },
     summary: 'Потужний «збирач світла» для темного неба й досвідчених користувачів.',
     pros: [

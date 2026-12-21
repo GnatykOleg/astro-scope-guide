@@ -1,3 +1,4 @@
+import { PRICES } from '../data/prices'
 import { TELESCOPES, type Target, type Telescope } from '../data/telescopes'
 import { limitingMagnitude, type TelescopePreset } from './optics'
 
@@ -50,9 +51,10 @@ const tierOfPrice = (price: number) => (price < 5000 ? 0 : price < 15000 ? 1 : p
 /** Оцінка бюджету 0–3, або null, якщо телескоп дорожчий за бюджет. */
 function budgetScore(t: Telescope, budget: BudgetId): number | null {
   const b = BUDGETS[budget]
-  if (t.priceFrom >= b.max) return null
-  if (t.priceTo > b.min) return 3
-  const gap = b.tier - tierOfPrice((t.priceFrom + t.priceTo) / 2)
+  const price = PRICES[t.id]
+  if (price.from >= b.max) return null
+  if (price.to > b.min) return 3
+  const gap = b.tier - tierOfPrice((price.from + price.to) / 2)
   return gap <= 1 ? 1.5 : 0
 }
 
@@ -76,16 +78,14 @@ function easeScore(t: Telescope, ease: EaseId): number {
 
 const MAX_SCORE = 5 * 2 + 5 * 3 + 5 * 2 + 5 * 2
 
-const rub = (n: number) => `${n.toLocaleString('uk-UA')} ₴`
-
 function buildReasons(t: Telescope, a: Answers): string[] {
   const reasons: string[] = []
   const b = BUDGETS[a.budget]
 
   reasons.push(
-    t.priceTo > b.min
-      ? `Вкладається у ваш бюджет: орієнтовно ${rub(t.priceFrom)} – ${rub(t.priceTo)}.`
-      : `Коштує орієнтовно ${rub(t.priceFrom)} – ${rub(t.priceTo)} — з запасом у межах бюджету, решту можна витратити на окуляри чи монтування.`,
+    PRICES[t.id].to > b.min
+      ? 'Вкладається у ваш бюджет.'
+      : 'Коштує помітно менше за ваш бюджет — решту можна витратити на окуляри чи монтування.',
   )
 
   const { portability } = t.ratings
