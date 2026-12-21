@@ -90,3 +90,12 @@ export const savePresets = (list: SavedPreset[]) => write(PRESETS_KEY, list)
 
 export const loadQuiz = <T>() => read<T>(QUIZ_KEY)
 export const saveQuiz = (value: unknown) => write(QUIZ_KEY, value)
+
+const CHECKLIST_KEY = 'asg.checklist.v1'
+
+/** Ids of the checked first-night checklist items. */
+export const loadChecklist = (): string[] => {
+  const list = read<unknown>(CHECKLIST_KEY)
+  return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : []
+}
+export const saveChecklist = (ids: string[]) => write(CHECKLIST_KEY, ids)

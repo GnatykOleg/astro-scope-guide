@@ -1,28 +1,30 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Compass, Eye, Moon, Telescope } from 'lucide-react'
+import { ArrowLeft, BookOpen, Compass, Eye, Moon, Telescope } from 'lucide-react'
 import { ControlsPanel } from './components/ControlsPanel'
 import { HomePage } from './components/HomePage'
 import { EyepieceViewport } from './components/EyepieceViewport'
 import { TelescopeIllustration } from './components/TelescopeIllustration'
+import { LearnPage } from './components/LearnPage'
 import { TonightPage } from './components/TonightPage'
 import { TelescopeRecommender } from './components/TelescopeRecommender'
 import { DESIGN_LABELS, type Telescope as TelescopeModel } from './data/telescopes'
 import { DEFAULT_SETTINGS, type SimulatorSettings, type TelescopePreset } from './lib/optics'
 import { decodeSettings, encodeSettings, hasSettingsParams, loadSettings, saveSettings } from './lib/settingsStorage'
 
-type Tab = 'home' | 'simulator' | 'recommender' | 'tonight'
+type Tab = 'home' | 'simulator' | 'recommender' | 'tonight' | 'learn'
 
 // same order as the cards on the home page
 const TABS = [
   { id: 'recommender', label: 'Підбір телескопа', icon: Compass },
   { id: 'simulator', label: 'Симулятор окуляра', icon: Eye },
   { id: 'tonight', label: 'Що видно сьогодні', icon: Moon },
+  { id: 'learn', label: 'Довідник', icon: BookOpen },
 ] as const
 
 /** The active section lives in the URL hash, so deep links and browser Back work (also on GitHub Pages). */
 const parseHash = (): { tab: Tab; params: URLSearchParams } => {
   const [path, query = ''] = window.location.hash.replace(/^#\/?/, '').split('?')
-  const tab: Tab = path === 'simulator' || path === 'recommender' || path === 'tonight' ? path : 'home'
+  const tab: Tab = path === 'simulator' || path === 'recommender' || path === 'tonight' || path === 'learn' ? path : 'home'
   return { tab, params: new URLSearchParams(query) }
 }
 
@@ -109,7 +111,7 @@ export default function App() {
 
       <main className="min-h-0 flex-1 overflow-auto p-4">
         <div id="panel-home" role="tabpanel" aria-labelledby="tab-home" hidden={tab !== 'home'}>
-          <HomePage onOpenSimulator={() => goTo('simulator')} onOpenRecommender={() => goTo('recommender')} onOpenTonight={() => goTo('tonight')} />
+          <HomePage onOpenSimulator={() => goTo('simulator')} onOpenRecommender={() => goTo('recommender')} onOpenTonight={() => goTo('tonight')} onOpenLearn={() => goTo('learn')} />
         </div>
 
         <div
@@ -149,6 +151,10 @@ export default function App() {
 
         <div id="panel-tonight" role="tabpanel" aria-labelledby="tab-tonight" hidden={tab !== 'tonight'}>
           <TonightPage onOpenInSimulator={openInSimulator} />
+        </div>
+
+        <div id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" hidden={tab !== 'learn'}>
+          <LearnPage onOpen={goTo} />
         </div>
       </main>
     </div>

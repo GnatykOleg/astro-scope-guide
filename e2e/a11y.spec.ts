@@ -34,3 +34,11 @@ test('accessibility: tonight', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Що видно сьогодні', level: 2 })).toBeVisible()
   await scan(page)
 })
+
+test('accessibility: learn sections', async ({ page }) => {
+  await page.goto('/#/learn')
+  for (const name of ['З чого почати', 'Перша ніч', 'Юстування', 'Словник']) {
+    await page.getByRole('button', { name, exact: true }).click()
+    await scan(page)
+  }
+})
