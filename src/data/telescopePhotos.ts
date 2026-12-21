@@ -13,6 +13,9 @@ export interface TelescopePhoto {
   page: string
 }
 
+/** Small preview of a photo (96 px), used for the gallery buttons. */
+export const thumbOf = (src: string) => src.replace('telescopes/', 'telescopes/thumbs/')
+
 const BY_SA_4 = 'https://creativecommons.org/licenses/by-sa/4.0'
 const BY_SA_3 = 'https://creativecommons.org/licenses/by-sa/3.0'
 

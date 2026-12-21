@@ -7,7 +7,7 @@ import { SKY_OBJECTS, CATEGORY_LABELS } from '../data/skyObjects'
 import { TELESCOPE_PHOTOS } from '../data/telescopePhotos'
 import { DESIGN_LABELS, TELESCOPES } from '../data/telescopes'
 import { EN } from './en'
-import { setCurrentLang, tr } from './translate'
+import { setCurrentLang, setEnglish, tr } from './translate'
 
 const SRC = join(process.cwd(), 'src')
 
@@ -71,6 +71,8 @@ describe('English translation', () => {
 })
 
 describe('tr', () => {
+  setEnglish(EN)
+
   it('fills placeholders and falls back to the source text', () => {
     setCurrentLang('uk')
     expect(tr('Фокус {mm} мм', { mm: 5 })).toBe('Фокус 5 мм')

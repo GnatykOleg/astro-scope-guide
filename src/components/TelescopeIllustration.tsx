@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { DESIGN_LABELS, type TelescopeDesign } from '../data/telescopes'
-import { TELESCOPE_PHOTOS, type TelescopePhoto } from '../data/telescopePhotos'
+import { TELESCOPE_PHOTOS, thumbOf, type TelescopePhoto } from '../data/telescopePhotos'
 import { useT } from '../i18n/context'
 
 interface Props {
@@ -57,7 +57,7 @@ export function TelescopeGallery({ design }: { design: TelescopeDesign }) {
               onClick={() => setIndex(i)}
               className={`overflow-hidden rounded-md border-2 transition ${i === index ? 'border-indigo-400' : 'border-slate-700 opacity-70 hover:opacity-100'}`}
             >
-              <img src={p.src} alt="" loading="lazy" className="size-12 object-cover" />
+              <img src={thumbOf(p.src)} alt="" width={48} height={48} loading="lazy" className="size-12 object-cover" />
             </button>
           ))}
         </div>

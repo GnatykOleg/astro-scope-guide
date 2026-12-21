@@ -59,3 +59,28 @@ test('English mode formats prices and tonight times in English', async ({ page }
   await expect(page.getByRole('listitem').filter({ hasText: 'M42 Orion' })).toContainText('Well visible')
   await expect(page.getByLabel('City', { exact: true })).toContainText('Kyiv')
 })
+
+test('the English dictionary is fetched only when English is chosen', async ({ page }) => {
+  const chunks: string[] = []
+  page.on('request', (r) => /\/assets\/en-[^/]+\.js$/.test(r.url()) && chunks.push(r.url()))
+  await page.goto('/#/')
+  await page.waitForLoadState('networkidle')
+  expect(chunks).toHaveLength(0)
+  await switchTo(page, 'en')
+  await expect(page.getByRole('tab', { name: 'Telescope finder' })).toBeVisible()
+  expect(chunks).toHaveLength(1)
+  await page.reload()
+  await expect(page.getByRole('tab', { name: 'Telescope finder' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+})
+
+test('the page never shows Ukrainian text while the English dictionary loads', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('asg.lang.v1', JSON.stringify('en')))
+  await page.route(/\/assets\/en-[^/]+\.js$/, async (route) => {
+    await new Promise((r) => setTimeout(r, 400))
+    await route.continue()
+  })
+  await page.goto('/#/')
+  await expect(page.getByRole('tab', { name: 'Telescope finder' })).toBeVisible()
+  expect(await page.evaluate(() => document.body.innerText)).not.toMatch(/Підбір телескопа/)
+})
