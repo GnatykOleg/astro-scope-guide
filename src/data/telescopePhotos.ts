@@ -4,6 +4,8 @@ import type { TelescopeDesign } from './telescopes'
 export interface TelescopePhoto {
   src: string
   alt: string
+  /** Short caption under the photo */
+  caption: string
   /** Author; null when not stated (public domain or unknown) */
   author: string | null
   license: string
@@ -11,38 +13,119 @@ export interface TelescopePhoto {
   page: string
 }
 
-/** Photos from Wikimedia Commons, free licenses only; the credit is shown in the UI. */
-export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto> = {
-  refractor: {
-    src: asset('telescopes/refractor.jpg'),
-    alt: 'Рефрактор на екваторіальній монтировці',
-    author: 'Peterye2005',
-    license: 'CC BY-SA 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
-    page: 'https://commons.wikimedia.org/wiki/File:Celestron_Powerseeker_80eq_telescope.JPG',
-  },
-  newtonian: {
-    src: asset('telescopes/newtonian.jpg'),
-    alt: 'Рефлектор Ньютона 150/750 на екваторіальному монтуванні',
-    author: null,
-    license: 'Public domain',
-    licenseUrl: null,
-    page: 'https://commons.wikimedia.org/wiki/File:Newton_150-750_Celestron.jpg',
-  },
-  dobsonian: {
-    src: asset('telescopes/dobsonian.jpg'),
-    alt: 'Добсон на монтуванні Добсона',
-    author: 'Morn',
-    license: 'CC BY-SA 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
-    page: 'https://commons.wikimedia.org/wiki/File:Meade_LightBridge_Mini_114.jpg',
-  },
-  maksutov: {
-    src: asset('telescopes/maksutov.jpg'),
-    alt: 'Максутов-Кассегрен на вилчастій монтировці',
-    author: null,
-    license: 'CC BY-SA 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
-    page: 'https://commons.wikimedia.org/wiki/File:Meade_ETX_90.jpg',
-  },
+const BY_SA_4 = 'https://creativecommons.org/licenses/by-sa/4.0'
+const BY_SA_3 = 'https://creativecommons.org/licenses/by-sa/3.0'
+
+/**
+ * Photos from Wikimedia Commons, free licenses only; the credit is shown in the UI.
+ * The first photo of each design is its primary picture.
+ */
+export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
+  refractor: [
+    {
+      src: asset('telescopes/refractor.jpg'),
+      alt: 'Рефрактор на екваторіальній монтировці',
+      caption: 'Початковий рефрактор на екваторіальній монтировці',
+      author: 'Peterye2005',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: BY_SA_4,
+      page: 'https://commons.wikimedia.org/wiki/File:Celestron_Powerseeker_80eq_telescope.JPG',
+    },
+    {
+      src: asset('telescopes/refractor-2.jpg'),
+      alt: 'Апохроматичний рефрактор 90 мм на монтировці NEQ6',
+      caption: 'Апохромат 90 мм на важкій екваторіальній монтировці',
+      author: 'Gustaaf Prins',
+      license: 'CC BY 2.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/2.0',
+      page: 'https://commons.wikimedia.org/wiki/File:90mm_Apochromatic_Refractor_on_NEQ6_Pro_German_Equatorial_mount.jpg',
+    },
+  ],
+  newtonian: [
+    {
+      src: asset('telescopes/newtonian.jpg'),
+      alt: 'Рефлектор Ньютона 150/750 на екваторіальному монтуванні',
+      caption: 'Рефлектор 150/750 на екваторіальному монтуванні',
+      author: null,
+      license: 'Public domain',
+      licenseUrl: null,
+      page: 'https://commons.wikimedia.org/wiki/File:Newton_150-750_Celestron.jpg',
+    },
+    {
+      src: asset('telescopes/newtonian-2.jpg'),
+      alt: 'Рефлектор Ньютона 4,5 дюйма на дерев’яному штативі',
+      caption: 'Рефлектор 4,5″ (114 мм) на штативі',
+      author: 'Frankee 67',
+      license: 'CC BY-SA 3.0',
+      licenseUrl: BY_SA_3,
+      page: 'https://commons.wikimedia.org/wiki/File:Newton-Reflektor_4.5_inch.jpg',
+    },
+  ],
+  dobsonian: [
+    {
+      src: asset('telescopes/dobsonian.jpg'),
+      alt: 'Настільний Добсон',
+      caption: 'Компактний настільний Добсон 114 мм',
+      author: 'Morn',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: BY_SA_4,
+      page: 'https://commons.wikimedia.org/wiki/File:Meade_LightBridge_Mini_114.jpg',
+    },
+    {
+      src: asset('telescopes/dobsonian-2.jpg'),
+      alt: 'Добсон 114/910 на терасі',
+      caption: 'Добсон 114/910 на простій азимутальній основі',
+      author: 'Ante Perkovic',
+      license: 'CC BY-SA 3.0',
+      licenseUrl: BY_SA_3,
+      page: 'https://commons.wikimedia.org/wiki/File:Dobsonian,_d%3D114mm_f%3D910mm,_Nebo_na_poklon_(1).jpg',
+    },
+    {
+      src: asset('telescopes/dobsonian-3.jpg'),
+      alt: 'Великий Добсон з відкритою фермою на траві',
+      caption: 'Великий Добсон із ферменною трубою',
+      author: 'James Stewart 669',
+      license: 'Public domain',
+      licenseUrl: null,
+      page: 'https://commons.wikimedia.org/wiki/File:Dobsonian_telescope.jpg',
+    },
+    {
+      src: asset('telescopes/dobsonian-4.jpg'),
+      alt: 'Добсон 20 дюймів із чохлом від розсіяного світла',
+      caption: 'Добсон 20″ (для масштабу: це вже майже обсерваторія)',
+      author: 'NathanScientific',
+      license: 'CC0',
+      licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0',
+      page: 'https://commons.wikimedia.org/wiki/File:20%22_Obsession.jpg',
+    },
+  ],
+  maksutov: [
+    {
+      src: asset('telescopes/maksutov.jpg'),
+      alt: 'Максутов-Кассегрен на вилчастій монтировці',
+      caption: 'Компактний Максутов 90 мм на вилчастій монтировці',
+      author: null,
+      license: 'CC BY-SA 4.0',
+      licenseUrl: BY_SA_4,
+      page: 'https://commons.wikimedia.org/wiki/File:Meade_ETX_90.jpg',
+    },
+    {
+      src: asset('telescopes/maksutov-2.jpg'),
+      alt: 'Максутов-Кассегрен 150 мм, вид спереду',
+      caption: 'Максутов 150 мм: видно корекційний меніск і вторинне дзеркало',
+      author: 'Halfblue',
+      license: 'CC BY-SA 3.0',
+      licenseUrl: BY_SA_3,
+      page: 'https://commons.wikimedia.org/wiki/File:Maksutov_150mm.jpg',
+    },
+    {
+      src: asset('telescopes/maksutov-3.jpg'),
+      alt: 'Максутов-Кассегрен Intes M703 на екваторіальній монтировці',
+      caption: 'Максутов 180 мм (Intes M703) на екваторіальній монтировці',
+      author: 'Marie-Lan Nguyen (Jastrow)',
+      license: 'CC BY 2.5',
+      licenseUrl: 'https://creativecommons.org/licenses/by/2.5',
+      page: 'https://commons.wikimedia.org/wiki/File:Maksutov-Cassegrain_Intes_M703_mounted.jpg',
+    },
+  ],
 }

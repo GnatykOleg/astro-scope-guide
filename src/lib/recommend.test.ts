@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PRICES } from '../data/prices'
 import { TELESCOPES, type Target } from '../data/telescopes'
-import { recommend, type Answers, type EaseId, type LocationId } from './recommend'
+import { explainRejected, recommend, type Answers, type EaseId, type LocationId } from './recommend'
 
 const LOCATIONS: LocationId[] = ['balcony', 'yard', 'car']
 const TARGETS: Target[] = ['moon', 'deep', 'universal']
@@ -75,5 +75,36 @@ describe('catalog data', () => {
       expect(t.focalLength / t.aperture).toBeGreaterThan(3)
       expect(t.focalLength / t.aperture).toBeLessThan(15)
     }
+  })
+})
+
+describe('catalog data', () => {
+  it('has unique ids, prices, weight and extras for every telescope', () => {
+    expect(new Set(TELESCOPES.map((t) => t.id)).size).toBe(TELESCOPES.length)
+    for (const t of TELESCOPES) {
+      expect(PRICES[t.id], t.id).toBeDefined()
+      expect(t.weightKg, t.id).toBeGreaterThan(0)
+      expect(t.lengthCm, t.id).toBeGreaterThan(0)
+      expect(t.extras.length, t.id).toBeGreaterThanOrEqual(2)
+    }
+  })
+})
+
+describe('explainRejected', () => {
+  it('lists exactly the telescopes that were not recommended, each with a reason', () => {
+    for (const a of allAnswers) {
+      const picked = recommend(a).map((r) => r.telescope.id)
+      const rejected = explainRejected(a)
+      expect(picked.length + rejected.length, JSON.stringify(a)).toBe(TELESCOPES.length)
+      for (const r of rejected) {
+        expect(picked).not.toContain(r.telescope.id)
+        expect(r.reason.length).toBeGreaterThan(10)
+      }
+    }
+  })
+
+  it('names the portability problem for a big Dobsonian on a balcony', () => {
+    const big = explainRejected({ location: 'balcony', target: 'universal', ease: 'easy' }).find((r) => r.telescope.id === 'dobson-250-1200')
+    expect(big?.reason).toContain('балкона')
   })
 })

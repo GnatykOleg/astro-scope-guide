@@ -11,4 +11,8 @@ export const PRICES: Record<string, { from: number; to: number }> = {
   'mak-102-1300': { from: 300, to: 500 },
   'dobson-200-1200': { from: 350, to: 550 },
   'dobson-250-1200': { from: 600, to: 900 },
+  'newton-150-750': { from: 220, to: 380 },
+  'dobson-150-750': { from: 200, to: 330 },
+  'mak-127-1500': { from: 450, to: 700 },
+  'refractor-ed-80-600': { from: 500, to: 900 },
 }
