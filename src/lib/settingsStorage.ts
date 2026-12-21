@@ -99,3 +99,8 @@ export const loadChecklist = (): string[] => {
   return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : []
 }
 export const saveChecklist = (ids: string[]) => write(CHECKLIST_KEY, ids)
+
+const NIGHT_KEY = 'asg.night.v1'
+
+export const loadNightMode = (): boolean => read<unknown>(NIGHT_KEY) === true
+export const saveNightMode = (on: boolean) => write(NIGHT_KEY, on)

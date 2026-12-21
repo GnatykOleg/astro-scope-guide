@@ -380,6 +380,15 @@ export function ControlsPanel({ settings, onChange }: Props) {
         )}
       </div>
       <SavedPresets settings={settings} onApply={onChange} />
+
+      <details className="text-sm text-slate-300">
+        <summary className="cursor-pointer text-xs font-medium uppercase tracking-wider text-slate-400">Гарячі клавіші</summary>
+        <ul className="mt-2 space-y-1 text-xs text-slate-400">
+          <li><kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">+</kbd> / <kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">−</kbd> — більше / менше збільшення (окуляр ±1 мм)</li>
+          <li><kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">[</kbd> / <kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">]</kbd> — апертура ∓10 мм</li>
+          <li><kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">N</kbd> — нічний режим</li>
+        </ul>
+      </details>
     </aside>
   )
 }

@@ -8,7 +8,7 @@ const SIDEREAL_ARCMIN_PER_SEC = 0.25
 
 const pct = (v: number) => (v >= 0.1 ? `${Math.round(v * 100)}%` : `${(v * 100).toFixed(1)}%`)
 
-export function EyepieceViewport({ settings }: { settings: SimulatorSettings }) {
+export function EyepieceViewport({ settings, className = '' }: { settings: SimulatorSettings; className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [px, setPx] = useState(0)
   // counts loaded photos; each load triggers a redraw
@@ -58,8 +58,10 @@ export function EyepieceViewport({ settings }: { settings: SimulatorSettings }) 
   const fov = trueFov(settings)
 
   return (
-    <section className="flex min-h-0 flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/40 p-4">
-      <div className="grid min-h-80 flex-1 place-items-center [container-type:size]">
+    <section
+      className={`flex min-h-0 flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900 p-3 max-lg:sticky max-lg:-top-4 max-lg:z-10 lg:bg-slate-900/40 lg:p-4 ${className}`}
+    >
+      <div className="grid h-[34dvh] min-h-44 flex-1 place-items-center [container-type:size] lg:h-auto lg:min-h-80">
         <canvas
           ref={canvasRef}
           role="img"

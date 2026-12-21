@@ -19,7 +19,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1366, height: 650 } } },
-    { name: 'mobile', use: { ...devices['Pixel 7'], channel: 'chrome' }, testMatch: /(smoke|navigation|recommender)\.spec\.ts/ },
+    { name: 'mobile', use: { ...devices['Pixel 7'], channel: 'chrome' }, testMatch: /(smoke|navigation|recommender|layout)\.spec\.ts/ },
   ],
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,

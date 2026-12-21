@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, BookOpen, Compass, Eye, Moon, Telescope } from 'lucide-react'
+import { ArrowLeft, BookOpen, Compass, Eye, Flashlight, Moon, Telescope } from 'lucide-react'
 import { ControlsPanel } from './components/ControlsPanel'
 import { HomePage } from './components/HomePage'
 import { EyepieceViewport } from './components/EyepieceViewport'
@@ -8,8 +8,8 @@ import { LearnPage } from './components/LearnPage'
 import { TonightPage } from './components/TonightPage'
 import { TelescopeRecommender } from './components/TelescopeRecommender'
 import { DESIGN_LABELS, type Telescope as TelescopeModel } from './data/telescopes'
-import { DEFAULT_SETTINGS, type SimulatorSettings, type TelescopePreset } from './lib/optics'
-import { decodeSettings, encodeSettings, hasSettingsParams, loadSettings, saveSettings } from './lib/settingsStorage'
+import { DEFAULT_SETTINGS, LIMITS, type SimulatorSettings, type TelescopePreset } from './lib/optics'
+import { decodeSettings, encodeSettings, hasSettingsParams, loadNightMode, loadSettings, saveNightMode, saveSettings } from './lib/settingsStorage'
 
 type Tab = 'home' | 'simulator' | 'recommender' | 'tonight' | 'learn'
 
@@ -34,7 +34,11 @@ const initialSettings = (): SimulatorSettings => {
   return hasSettingsParams(params) ? decodeSettings(params, base) : base
 }
 
+const isTyping = (t: EventTarget | null) =>
+  t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))
+
 export default function App() {
+  const [night, setNight] = useState(loadNightMode)
   const [tab, setTab] = useState<Tab>(() => parseHash().tab)
   const [settings, setSettings] = useState<SimulatorSettings>(initialSettings)
 
@@ -58,6 +62,28 @@ export default function App() {
     // keep the address shareable; replaceState does not add history entries or fire hashchange
     if (tab === 'simulator') window.history.replaceState(null, '', `#/simulator?${encodeSettings(settings)}`)
   }, [settings, tab])
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('night', night)
+    saveNightMode(night)
+  }, [night])
+
+  // simulator shortcuts: +/- magnification, [ ] aperture, N night mode
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return
+      const nudge = (key: 'aperture' | 'eyepiece', delta: number) =>
+        setSettings((s) => ({ ...s, [key]: Math.min(LIMITS[key].max, Math.max(LIMITS[key].min, s[key] + delta)) }))
+      if (e.key === 'n' || e.key === 'N') setNight((v) => !v)
+      else if (tab !== 'simulator') return
+      else if (e.key === '+' || e.key === '=') nudge('eyepiece', -LIMITS.eyepiece.step)
+      else if (e.key === '-') nudge('eyepiece', LIMITS.eyepiece.step)
+      else if (e.key === ']') nudge('aperture', LIMITS.aperture.step)
+      else if (e.key === '[') nudge('aperture', -LIMITS.aperture.step)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [tab])
 
   const goTo = (next: Tab) => {
     window.location.hash = next === 'home' ? '#/' : `#/${next}`
@@ -87,7 +113,7 @@ export default function App() {
           <h1 className="text-lg font-semibold tracking-tight">astro-scope-guide</h1>
         </a>
 
-        <nav role="tablist" aria-label="Розділи" className="flex gap-1">
+        <nav role="tablist" aria-label="Розділи" className="-mx-1 flex max-w-full gap-1 overflow-x-auto px-1">
           {TABS.map(({ id, label, icon: Icon }) => {
             const active = tab === id
             return (
@@ -99,7 +125,7 @@ export default function App() {
                 aria-selected={active}
                 aria-controls={`panel-${id}`}
                 onClick={() => goTo(id)}
-                className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-indigo-300 ${active ? 'bg-indigo-500/15 text-indigo-200 ring-1 ring-indigo-500/40' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'}`}
+                className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-indigo-300 ${active ? 'bg-indigo-500/15 text-indigo-200 ring-1 ring-indigo-500/40' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'}`}
               >
                 <Icon className="size-4" />
                 {label}
@@ -107,6 +133,17 @@ export default function App() {
             )
           })}
         </nav>
+
+        <button
+          type="button"
+          aria-pressed={night}
+          onClick={() => setNight((v) => !v)}
+          title="Нічний режим (N)"
+          className={`ml-auto inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition focus-visible:outline-2 focus-visible:outline-indigo-300 ${night ? 'border-indigo-400 bg-indigo-500/15 text-indigo-100' : 'border-slate-700 text-slate-300 hover:border-slate-500'}`}
+        >
+          <Flashlight className="size-4" />
+          Нічний режим
+        </button>
       </header>
 
       <main className="min-h-0 flex-1 overflow-auto p-4">
@@ -141,7 +178,7 @@ export default function App() {
           )}
           <div className="grid grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[340px_1fr]">
             <ControlsPanel settings={settings} onChange={setSettings} />
-            <EyepieceViewport settings={settings} />
+            <EyepieceViewport settings={settings} className="order-first lg:order-none" />
           </div>
         </div>
 

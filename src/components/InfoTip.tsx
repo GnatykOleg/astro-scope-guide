@@ -3,17 +3,20 @@ import { Info } from 'lucide-react'
 import { GLOSSARY, type GlossaryKey } from '../data/glossary'
 
 const WIDTH = 272
+const SCROLL_GRACE_MS = 300
 
 /** Info icon with a term explanation; opens on hover, focus or tap and closes on Esc. */
 export function InfoTip({ term }: { term: GlossaryKey }) {
   const { title, text } = GLOSSARY[term]
   const id = useId()
   const ref = useRef<HTMLButtonElement>(null)
+  const openedAt = useRef(0)
   const [pos, setPos] = useState<{ top?: number; bottom?: number; left: number } | null>(null)
 
   const open = () => {
     const r = ref.current?.getBoundingClientRect()
     if (!r) return
+    openedAt.current = performance.now()
     const left = Math.min(Math.max(8, r.left - 8), window.innerWidth - WIDTH - 8)
     // flip above the icon when there is no room below
     const above = r.bottom + 190 > window.innerHeight
@@ -29,12 +32,14 @@ export function InfoTip({ term }: { term: GlossaryKey }) {
     }
     window.addEventListener('keydown', onKey)
     window.addEventListener('pointerdown', onDown)
-    window.addEventListener('scroll', close, true)
+    // focusing an off-screen icon scrolls the page; that scroll must not close the tip it just opened
+    const onScroll = () => performance.now() - openedAt.current > SCROLL_GRACE_MS && close()
+    window.addEventListener('scroll', onScroll, true)
     window.addEventListener('resize', close)
     return () => {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('pointerdown', onDown)
-      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('scroll', onScroll, true)
       window.removeEventListener('resize', close)
     }
   }, [pos])
