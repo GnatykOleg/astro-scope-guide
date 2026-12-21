@@ -1,0 +1,83 @@
+import { SKY_OBJECTS, type SkyObjectId } from '../data/skyObjects'
+import { clamp } from './math'
+import { DEFAULT_SETTINGS, LIMITS, type SimulatorSettings } from './optics'
+
+type NumericKey = keyof typeof LIMITS
+
+/** Short URL parameter names of the numeric settings. */
+const PARAMS: Record<NumericKey, string> = { aperture: 'ap', focalLength: 'fl', eyepiece: 'ep', bortle: 'b' }
+const OBJECT_PARAM = 'o'
+
+const SETTINGS_KEY = 'asg.settings.v1'
+const PRESETS_KEY = 'asg.presets.v1'
+const QUIZ_KEY = 'asg.quiz.v1'
+
+export interface SavedPreset {
+  id: string
+  name: string
+  settings: SimulatorSettings
+}
+
+export const encodeSettings = (s: SimulatorSettings): string => {
+  const params = new URLSearchParams()
+  for (const key of Object.keys(PARAMS) as NumericKey[]) params.set(PARAMS[key], String(s[key]))
+  params.set(OBJECT_PARAM, s.objectId)
+  return params.toString()
+}
+
+export const hasSettingsParams = (params: URLSearchParams) =>
+  Object.values(PARAMS).some((p) => params.has(p)) || params.has(OBJECT_PARAM)
+
+/** Reads settings from URL parameters; missing or invalid values fall back to base. */
+export function decodeSettings(params: URLSearchParams, base: SimulatorSettings = DEFAULT_SETTINGS): SimulatorSettings {
+  const next = { ...base }
+  for (const key of Object.keys(PARAMS) as NumericKey[]) {
+    const raw = params.get(PARAMS[key])
+    const value = raw === null || raw.trim() === '' ? NaN : Number(raw)
+    if (Number.isFinite(value)) next[key] = clamp(Math.round(value), LIMITS[key].min, LIMITS[key].max)
+  }
+  const object = params.get(OBJECT_PARAM)
+  if (object && SKY_OBJECTS.some((o) => o.id === object)) next.objectId = object as SkyObjectId
+  return next
+}
+
+function read<T>(key: string): T | null {
+  try {
+    const raw = window.localStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as T) : null
+  } catch {
+    return null
+  }
+}
+
+function write(key: string, value: unknown) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // storage can be full or blocked; the app works fine without it
+  }
+}
+
+export function loadSettings(): SimulatorSettings | null {
+  const stored = read<Record<string, unknown>>(SETTINGS_KEY)
+  if (!stored) return null
+  const params = new URLSearchParams()
+  for (const key of Object.keys(PARAMS) as NumericKey[]) params.set(PARAMS[key], String(stored[key]))
+  params.set(OBJECT_PARAM, String(stored.objectId))
+  return decodeSettings(params)
+}
+
+export const saveSettings = (s: SimulatorSettings) => write(SETTINGS_KEY, s)
+
+export function loadPresets(): SavedPreset[] {
+  const list = read<SavedPreset[]>(PRESETS_KEY)
+  if (!Array.isArray(list)) return []
+  return list
+    .filter((p) => p && typeof p.id === 'string' && typeof p.name === 'string' && p.settings)
+    .map((p) => ({ ...p, settings: decodeSettings(new URLSearchParams(encodeSettings(p.settings as SimulatorSettings))) }))
+}
+
+export const savePresets = (list: SavedPreset[]) => write(PRESETS_KEY, list)
+
+export const loadQuiz = <T>() => read<T>(QUIZ_KEY)
+export const saveQuiz = (value: unknown) => write(QUIZ_KEY, value)

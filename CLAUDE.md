@@ -33,6 +33,8 @@ Vite 8, React 19, TypeScript, Tailwind CSS v4 (плагін `@tailwindcss/vite`,
 - `src/lib/recommend.ts` — рушій підбору (3 питання: місце, ціль, складність — зважені бали; бюджет не враховується)
 - `src/lib/optics.ts` — тип `SimulatorSettings`, формули оптики, шкала Бортла
 - `e2e/` — тести Playwright (`helpers.ts` з `trackErrors`, `answerQuiz`); `playwright.config.ts` у корені
+- `src/lib/settingsStorage.ts` — кодування параметрів симулятора в URL (`#/simulator?ap=&fl=&ep=&b=&o=`), валідація/обмеження значень, `localStorage` (параметри, збережені набори, відповіді опитування)
+- `src/components/SavedPresets.tsx` — «Мої налаштування» (іменовані набори параметрів)
 - `src/lib/math.ts` — спільний `clamp`
 - `src/index.css` — підключення Tailwind і базова темна тема
 

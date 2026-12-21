@@ -57,7 +57,7 @@ test('Test in simulator applies the parameters; the banner returns to the result
   const focal = /Фокус (\d+) мм/.exec((await card.textContent())!)![1]
   await card.getByRole('button', { name: 'Перевірити в симуляторі' }).click()
 
-  await expect(page).toHaveURL(/#\/simulator$/)
+  await expect(page).toHaveURL(/#\/simulator(\?.*)?$/)
   const banner = page.getByText('Параметри застосовано з підбору')
   await expect(banner).toBeVisible()
   await expect(page.locator('#panel-simulator').getByText(name, { exact: true }).first()).toBeVisible()

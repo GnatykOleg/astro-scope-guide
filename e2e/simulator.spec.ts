@@ -156,3 +156,49 @@ test('pointer cursor on clickable elements', async ({ page }) => {
   expect(await cursor('[role=tab]')).toBe('pointer')
   expect(await cursor('input[type=range]')).toBe('pointer')
 })
+
+test.describe('shareable state', () => {
+  test('URL reflects settings and a shared link restores them', async ({ page }) => {
+    await page.goto('/#/simulator?ap=200&fl=1200&ep=10&b=3&o=m31')
+    await expect(page.getByRole('textbox', { name: /Апертура/ })).toHaveValue('200')
+    await expect(page.getByRole('textbox', { name: /Бортл/ })).toHaveValue('3')
+    await expect(page).toHaveURL(/ap=200&fl=1200&ep=10&b=3&o=m31/)
+  })
+
+  test('settings persist across reload', async ({ page }) => {
+    await page.goto('/#/simulator')
+    const ap = page.getByRole('textbox', { name: /Апертура/ })
+    await ap.fill('250')
+    await ap.press('Enter')
+    await page.goto('/#/simulator')
+    await page.reload()
+    await expect(page.getByRole('textbox', { name: /Апертура/ })).toHaveValue('250')
+  })
+
+  test('presets can be saved, applied and deleted', async ({ page }) => {
+    await page.goto('/#/simulator?ap=150')
+    await page.getByLabel('Назва налаштування').fill('Мій тест')
+    await page.getByRole('button', { name: 'Зберегти' }).click()
+    const ap = page.getByRole('textbox', { name: /Апертура/ })
+    await ap.fill('300')
+    await ap.press('Enter')
+    await page.getByRole('button', { name: /^Мій тест/ }).click()
+    await expect(page.getByRole('textbox', { name: /Апертура/ })).toHaveValue('150')
+    await page.getByRole('button', { name: 'Видалити: Мій тест' }).click()
+    await expect(page.getByRole('button', { name: /^Мій тест/ })).toHaveCount(0)
+  })
+
+  test('copy link button gives feedback', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.goto('/#/simulator')
+    await page.getByRole('button', { name: 'Копіювати посилання' }).click()
+    await expect(page.getByRole('button', { name: 'Скопійовано' })).toBeVisible()
+  })
+})
+
+test('quiz answers persist across reload', async ({ page }) => {
+  await page.goto('/#/recommender')
+  await page.getByRole('button', { name: /Приватний двір/ }).click()
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Універсальний/ })).toBeVisible()
+})
