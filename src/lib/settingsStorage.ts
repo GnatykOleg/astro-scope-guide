@@ -104,3 +104,8 @@ const NIGHT_KEY = 'asg.night.v1'
 
 export const loadNightMode = (): boolean => read<unknown>(NIGHT_KEY) === true
 export const saveNightMode = (on: boolean) => write(NIGHT_KEY, on)
+
+const LANG_KEY = 'asg.lang.v1'
+
+export const loadLang = (): 'uk' | 'en' => (read<unknown>(LANG_KEY) === 'en' ? 'en' : 'uk')
+export const saveLang = (lang: 'uk' | 'en') => write(LANG_KEY, lang)

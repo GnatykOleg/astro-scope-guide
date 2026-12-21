@@ -23,6 +23,7 @@ import {
   type SimulatorSettings,
 } from '../lib/optics'
 import { clamp } from '../lib/math'
+import { useT } from '../i18n/context'
 
 interface Props {
   settings: SimulatorSettings
@@ -82,6 +83,7 @@ function NumberInput({
 }
 
 function Slider({ label, term, value, unit, min, max, step = 1, hint, onChange }: SliderProps) {
+  const t = useT()
   const id = useId()
   // arrows snap to the next multiple of the step
   const nudge = (dir: 1 | -1) => onChange(clamp(Math.round(value / step) * step + dir * step, min, max))
@@ -101,7 +103,7 @@ function Slider({ label, term, value, unit, min, max, step = 1, hint, onChange }
         </span>
       </div>
       <div className="flex items-center gap-2">
-        <button type="button" aria-label={`${label}: зменшити на ${step}`} disabled={value <= min} onClick={() => nudge(-1)} className={arrow}>
+        <button type="button" aria-label={t('{label}: зменшити на {step}', { label, step })} disabled={value <= min} onClick={() => nudge(-1)} className={arrow}>
           <ChevronLeft className="size-4" />
         </button>
         <input
@@ -114,7 +116,7 @@ function Slider({ label, term, value, unit, min, max, step = 1, hint, onChange }
           onChange={(e) => onChange(Number(e.target.value))}
           className="min-w-0 flex-1 accent-indigo-500"
         />
-        <button type="button" aria-label={`${label}: збільшити на ${step}`} disabled={value >= max} onClick={() => nudge(1)} className={arrow}>
+        <button type="button" aria-label={t('{label}: збільшити на {step}', { label, step })} disabled={value >= max} onClick={() => nudge(1)} className={arrow}>
           <ChevronRight className="size-4" />
         </button>
       </div>
@@ -122,7 +124,7 @@ function Slider({ label, term, value, unit, min, max, step = 1, hint, onChange }
         <span>{hint}</span>
         <span>
           {min}–{max}
-          {unit ? ` ${unit}` : ''} · крок {step}
+          {unit ? ` ${unit}` : ''} · {t('крок {step}', { step })}
         </span>
       </div>
     </div>
@@ -184,6 +186,7 @@ function Stat({ label, value, term }: { label: string; value: string; term: Glos
 }
 
 function CopyLinkButton({ settings }: { settings: SimulatorSettings }) {
+  const t = useT()
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
 
   const copy = async () => {
@@ -204,12 +207,13 @@ function CopyLinkButton({ settings }: { settings: SimulatorSettings }) {
       className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-300 transition hover:border-indigo-400 hover:text-indigo-200"
     >
       {state === 'copied' ? <Check className="size-3.5 text-emerald-400" /> : <Link2 className="size-3.5" />}
-      {state === 'copied' ? 'Скопійовано' : state === 'failed' ? 'Не вдалося' : 'Копіювати посилання'}
+      {state === 'copied' ? t('Скопійовано') : state === 'failed' ? t('Не вдалося') : t('Копіювати посилання')}
     </button>
   )
 }
 
 export function ControlsPanel({ settings, onChange }: Props) {
+  const t = useT()
   const set = <K extends keyof SimulatorSettings>(key: K) => (value: number) =>
     onChange({ ...settings, [key]: value })
 
@@ -226,17 +230,17 @@ export function ControlsPanel({ settings, onChange }: Props) {
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-medium uppercase tracking-wider text-slate-400">
           <SlidersHorizontal className="size-4" />
-          Параметри
+          {t('Параметри')}
         </h2>
         <CopyLinkButton settings={settings} />
       </div>
 
       <div>
         <h3 className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-400">
-          Об’єкт спостереження
+          {t('Об’єкт спостереження')}
           <InfoTip term="object" />
         </h3>
-        <div role="tablist" aria-label="Категорія об’єкта" className="grid grid-cols-3 gap-1 rounded-lg bg-slate-950/60 p-1">
+        <div role="tablist" aria-label={t('Категорія об’єкта')} className="grid grid-cols-3 gap-1 rounded-lg bg-slate-950/60 p-1">
           {categories.map((c) => (
             <button
               key={c}
@@ -246,7 +250,7 @@ export function ControlsPanel({ settings, onChange }: Props) {
               onClick={() => chooseCategory(c)}
               className={`rounded-md px-2 py-1.5 text-sm transition ${category === c ? 'bg-indigo-500/20 text-indigo-200' : 'text-slate-400 hover:text-slate-200'}`}
             >
-              {CATEGORY_LABELS[c]}
+              {t(CATEGORY_LABELS[c])}
             </button>
           ))}
         </div>
@@ -259,31 +263,31 @@ export function ControlsPanel({ settings, onChange }: Props) {
               onClick={() => onChange({ ...settings, objectId: o.id })}
               className={`rounded-full border px-3 py-1 text-xs transition ${settings.objectId === o.id ? 'border-indigo-400 bg-indigo-500/15 text-indigo-100' : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-slate-200'}`}
             >
-              {o.name}
+              {t(o.name)}
             </button>
           ))}
         </div>
-        <p className="mt-1.5 text-xs text-slate-400">{getSkyObject(settings.objectId).note}</p>
+        <p className="mt-1.5 text-xs text-slate-400">{t(getSkyObject(settings.objectId).note)}</p>
       </div>
 
       {settings.objectId === 'moon' && (
         <Slider
-          label="Фаза Місяця"
+          label={t('Фаза Місяця')}
           term="moonPhase"
           value={settings.moonAge}
-          unit="доба"
+          unit={t('доба')}
           {...LIMITS.moonAge}
-          hint={moonPhaseName(settings.moonAge)}
+          hint={t(moonPhaseName(settings.moonAge))}
           onChange={set('moonAge')}
         />
       )}
 
-      <Slider label="Апертура телескопа" term="aperture" value={settings.aperture} unit="мм" {...LIMITS.aperture} onChange={set('aperture')} />
-      <Slider label="Фокус телескопа" term="focalLength" value={settings.focalLength} unit="мм" {...LIMITS.focalLength} onChange={set('focalLength')} />
-      <Slider label="Фокус окуляра" term="eyepiece" value={settings.eyepiece} unit="мм" {...LIMITS.eyepiece} onChange={set('eyepiece')} />
+      <Slider label={t('Апертура телескопа')} term="aperture" value={settings.aperture} unit={t('мм')} {...LIMITS.aperture} onChange={set('aperture')} />
+      <Slider label={t('Фокус телескопа')} term="focalLength" value={settings.focalLength} unit={t('мм')} {...LIMITS.focalLength} onChange={set('focalLength')} />
+      <Slider label={t('Фокус окуляра')} term="eyepiece" value={settings.eyepiece} unit={t('мм')} {...LIMITS.eyepiece} onChange={set('eyepiece')} />
       <div>
         <div className="mb-1.5 flex items-center gap-1.5 text-sm text-slate-300">
-          <label htmlFor="afov">Тип окуляра</label>
+          <label htmlFor="afov">{t('Тип окуляра')}</label>
           <InfoTip term="afov" />
         </div>
         <select
@@ -292,32 +296,32 @@ export function ControlsPanel({ settings, onChange }: Props) {
           onChange={(e) => onChange({ ...settings, afov: Number(e.target.value) })}
           className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-200 focus:border-indigo-400 focus:outline-none"
         >
-          {EYEPIECE_TYPES.map((t) => (
-            <option key={t.afov} value={t.afov}>
-              {t.label}
+          {EYEPIECE_TYPES.map((type) => (
+            <option key={type.afov} value={type.afov}>
+              {t(type.label)}
             </option>
           ))}
         </select>
       </div>
       <Segmented
-        label="Лінза Барлоу"
+        label={t('Лінза Барлоу')}
         term="barlow"
-        options={BARLOW_OPTIONS.map((b) => ({ value: b, text: b === 1 ? 'Без' : `${b}×` }))}
+        options={BARLOW_OPTIONS.map((b) => ({ value: b, text: b === 1 ? t('Без') : `${b}×` }))}
         value={settings.barlow}
         onChange={set('barlow')}
       />
       <Slider
-        label="Шкала Бортла"
+        label={t('Шкала Бортла')}
         term="bortle"
         value={settings.bortle}
         {...LIMITS.bortle}
-        hint={BORTLE_LABELS[settings.bortle - 1]}
+        hint={t(BORTLE_LABELS[settings.bortle - 1])}
         onChange={set('bortle')}
       />
 
       <div>
         <label htmlFor="city-bortle" className="mb-1.5 block text-sm text-slate-300">
-          Підібрати Бортл за містом
+          {t('Підібрати Бортл за містом')}
         </label>
         <select
           id="city-bortle"
@@ -328,34 +332,34 @@ export function ControlsPanel({ settings, onChange }: Props) {
           }}
           className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-200 focus:border-indigo-400 focus:outline-none"
         >
-          <option value="">Оберіть місто…</option>
+          <option value="">{t('Оберіть місто…')}</option>
           {CITIES.map((c) => (
             <option key={c.name} value={c.name}>
-              {c.name} · центр ≈ {c.bortle}
+              {t(c.name)} · {t('центр ≈ {bortle}', { bortle: c.bortle })}
             </option>
           ))}
         </select>
-        <p className="mt-1 text-xs text-slate-400">Орієнтовно для центру міста; за його межами небо темніше.</p>
+        <p className="mt-1 text-xs text-slate-400">{t('Орієнтовно для центру міста; за його межами небо темніше.')}</p>
       </div>
 
       <Segmented
-        label="Сінг (атмосфера)"
+        label={t('Сінг (атмосфера)')}
         term="seeing"
-        options={SEEING_LABELS.map((text, i) => ({ value: i + 1, text: String(i + 1), title: text }))}
+        options={SEEING_LABELS.map((text, i) => ({ value: i + 1, text: String(i + 1), title: t(text) }))}
         value={settings.seeing}
-        hint={SEEING_LABELS[settings.seeing - 1]}
+        hint={t(SEEING_LABELS[settings.seeing - 1])}
         onChange={set('seeing')}
       />
 
       <div className="flex items-center justify-between gap-2 text-sm text-slate-300">
         <span className="flex items-center gap-1.5">
-          Око адаптоване до темряви
+          {t('Око адаптоване до темряви')}
           <InfoTip term="adaptation" />
         </span>
         <input
           type="checkbox"
           role="switch"
-          aria-label="Око адаптоване до темряви"
+          aria-label={t('Око адаптоване до темряви')}
           checked={settings.darkAdapted}
           onChange={(e) => onChange({ ...settings, darkAdapted: e.target.checked })}
           className="size-4 accent-indigo-500"
@@ -363,30 +367,30 @@ export function ControlsPanel({ settings, onChange }: Props) {
       </div>
 
       <div>
-        <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-400">Розрахунок</h3>
+        <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-400">{t('Розрахунок')}</h3>
         <div className="grid grid-cols-3 gap-2 lg:grid-cols-2 xl:grid-cols-3">
-          <Stat term="fRatio" label="Світлосила" value={`f/${focalRatio(settings).toFixed(1)}`} />
-          <Stat term="magnification" label="Збільшення" value={`${mag.toFixed(0)}×`} />
-          <Stat term="trueFov" label="Справжнє поле" value={`${trueFov(settings).toFixed(2)}°`} />
-          <Stat term="exitPupil" label="Вихідна зіниця" value={`${exitPupil(settings).toFixed(1)} мм`} />
-          <Stat term="limitingMag" label="Гранична величина" value={`${effectiveLimit(settings).toFixed(1)} m`} />
-          <Stat term="dawes" label="Межа Доуза" value={`${dawesLimit(settings.aperture).toFixed(2)}″`} />
-          <Stat term="maxUseful" label="Макс. корисне" value={`${maxUsefulMagnification(settings.aperture)}×`} />
+          <Stat term="fRatio" label={t('Світлосила')} value={`f/${focalRatio(settings).toFixed(1)}`} />
+          <Stat term="magnification" label={t('Збільшення')} value={`${mag.toFixed(0)}×`} />
+          <Stat term="trueFov" label={t('Справжнє поле')} value={`${trueFov(settings).toFixed(2)}°`} />
+          <Stat term="exitPupil" label={t('Вихідна зіниця')} value={`${exitPupil(settings).toFixed(1)} ${t('мм')}`} />
+          <Stat term="limitingMag" label={t('Гранична величина')} value={`${effectiveLimit(settings).toFixed(1)} m`} />
+          <Stat term="dawes" label={t('Межа Доуза')} value={`${dawesLimit(settings.aperture).toFixed(2)}″`} />
+          <Stat term="maxUseful" label={t('Макс. корисне')} value={`${maxUsefulMagnification(settings.aperture)}×`} />
         </div>
         {mag > maxUsefulMagnification(settings.aperture) && (
           <p className="mt-2 text-xs text-amber-400">
-            Збільшення перевищує корисну межу — картинка буде розмитою.
+            {t('Збільшення перевищує корисну межу — картинка буде розмитою.')}
           </p>
         )}
       </div>
       <SavedPresets settings={settings} onApply={onChange} />
 
       <details className="text-sm text-slate-300">
-        <summary className="cursor-pointer text-xs font-medium uppercase tracking-wider text-slate-400">Гарячі клавіші</summary>
+        <summary className="cursor-pointer text-xs font-medium uppercase tracking-wider text-slate-400">{t('Гарячі клавіші')}</summary>
         <ul className="mt-2 space-y-1 text-xs text-slate-400">
-          <li><kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">+</kbd> / <kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">−</kbd> — більше / менше збільшення (окуляр ±1 мм)</li>
-          <li><kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">[</kbd> / <kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">]</kbd> — апертура ∓10 мм</li>
-          <li><kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">N</kbd> — нічний режим</li>
+          <li><kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">+</kbd> / <kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">−</kbd> {t('— більше / менше збільшення (окуляр ±1 мм)')}</li>
+          <li><kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">[</kbd> / <kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">]</kbd> {t('— апертура ∓10 мм')}</li>
+          <li><kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">N</kbd> {t('— нічний режим')}</li>
         </ul>
       </details>
     </aside>

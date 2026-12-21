@@ -1,37 +1,40 @@
 import { useId, useState } from 'react'
 import { PRICES } from '../data/prices'
 import { DESIGN_LABELS, TELESCOPES, type Telescope } from '../data/telescopes'
+import { msg, tr } from '../i18n/translate'
 import { focalRatio } from '../lib/optics'
+import { useT } from '../i18n/context'
 
 interface Row {
   label: string
-  value: (t: Telescope) => number
-  show: (t: Telescope) => string
+  value: (tel: Telescope) => number
+  show: (tel: Telescope) => string
   /** Which direction is better; omitted for neutral rows */
   better?: 'high' | 'low'
 }
 
-const price = (t: Telescope) => PRICES[t.id]
+const price = (tel: Telescope) => PRICES[tel.id]
 
 const ROWS: Row[] = [
-  { label: 'Апертура', value: (t) => t.aperture, show: (t) => `${t.aperture} мм`, better: 'high' },
-  { label: 'Фокус', value: (t) => t.focalLength, show: (t) => `${t.focalLength} мм` },
-  { label: 'Світлосила', value: (t) => focalRatio({ ...t, barlow: 1 }), show: (t) => `f/${focalRatio({ ...t, barlow: 1 }).toFixed(1)}` },
-  { label: 'Збирає світла', value: (t) => t.aperture ** 2, show: (t) => `${((t.aperture / 70) ** 2).toFixed(1)}× від 70 мм`, better: 'high' },
-  { label: 'Вага з монтуванням', value: (t) => t.weightKg, show: (t) => `${t.weightKg} кг`, better: 'low' },
-  { label: 'Довжина труби', value: (t) => t.lengthCm, show: (t) => `${t.lengthCm} см`, better: 'low' },
-  { label: 'Портативність', value: (t) => t.ratings.portability, show: (t) => `${t.ratings.portability} / 5`, better: 'high' },
-  { label: 'Глибокий космос', value: (t) => t.ratings.deepSky, show: (t) => `${t.ratings.deepSky} / 5`, better: 'high' },
-  { label: 'Місяць і планети', value: (t) => t.ratings.planetary, show: (t) => `${t.ratings.planetary} / 5`, better: 'high' },
-  { label: 'Простота (без юстування)', value: (t) => t.ratings.ease, show: (t) => `${t.ratings.ease} / 5`, better: 'high' },
-  { label: 'Орієнтовна ціна', value: (t) => price(t).from, show: (t) => `$${price(t).from}–${price(t).to}`, better: 'low' },
+  { label: msg('Апертура'), value: (tel) => tel.aperture, show: (tel) => `${tel.aperture} ${tr('мм')}`, better: 'high' },
+  { label: msg('Фокус'), value: (tel) => tel.focalLength, show: (tel) => `${tel.focalLength} ${tr('мм')}` },
+  { label: msg('Світлосила'), value: (tel) => focalRatio({ ...tel, barlow: 1 }), show: (tel) => `f/${focalRatio({ ...tel, barlow: 1 }).toFixed(1)}` },
+  { label: msg('Збирає світла'), value: (tel) => tel.aperture ** 2, show: (tel) => tr('{x}× від 70 мм', { x: ((tel.aperture / 70) ** 2).toFixed(1) }), better: 'high' },
+  { label: msg('Вага з монтуванням'), value: (tel) => tel.weightKg, show: (tel) => `${tel.weightKg} ${tr('кг')}`, better: 'low' },
+  { label: msg('Довжина труби'), value: (tel) => tel.lengthCm, show: (tel) => `${tel.lengthCm} ${tr('см')}`, better: 'low' },
+  { label: msg('Портативність'), value: (tel) => tel.ratings.portability, show: (tel) => `${tel.ratings.portability} / 5`, better: 'high' },
+  { label: msg('Глибокий космос'), value: (tel) => tel.ratings.deepSky, show: (tel) => `${tel.ratings.deepSky} / 5`, better: 'high' },
+  { label: msg('Місяць і планети'), value: (tel) => tel.ratings.planetary, show: (tel) => `${tel.ratings.planetary} / 5`, better: 'high' },
+  { label: msg('Простота (без юстування)'), value: (tel) => tel.ratings.ease, show: (tel) => `${tel.ratings.ease} / 5`, better: 'high' },
+  { label: msg('Орієнтовна ціна'), value: (tel) => price(tel).from, show: (tel) => `$${price(tel).from}–${price(tel).to}`, better: 'low' },
 ]
 
 /** Side-by-side table of any two catalog telescopes; the better value of each row is highlighted. */
 export function TelescopeCompare({ initial }: { initial: [string, string] }) {
+  const t = useT()
   const [ids, setIds] = useState<[string, string]>(initial)
   const base = useId()
-  const [a, b] = ids.map((id) => TELESCOPES.find((t) => t.id === id) ?? TELESCOPES[0])
+  const [a, b] = ids.map((id) => TELESCOPES.find((tel) => tel.id === id) ?? TELESCOPES[0])
 
   const pick = (slot: 0 | 1) => (e: React.ChangeEvent<HTMLSelectElement>) =>
     setIds((cur) => (slot === 0 ? [e.target.value, cur[1]] : [cur[0], e.target.value]))
@@ -45,18 +48,18 @@ export function TelescopeCompare({ initial }: { initial: [string, string] }) {
   return (
     <section aria-labelledby={`${base}-h`} className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
       <h3 id={`${base}-h`} className="text-lg font-semibold">
-        Порівняти два телескопи
+        {t('Порівняти два телескопи')}
       </h3>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {[0, 1].map((slot) => (
           <div key={slot}>
             <label htmlFor={`${base}-${slot}`} className="mb-1.5 block text-sm text-slate-300">
-              Телескоп {slot + 1}
+              {t('Телескоп {n}', { n: slot + 1 })}
             </label>
             <select id={`${base}-${slot}`} value={ids[slot]} onChange={pick(slot as 0 | 1)} className={select}>
-              {TELESCOPES.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
+              {TELESCOPES.map((tel) => (
+                <option key={tel.id} value={tel.id}>
+                  {t(tel.name)}
                 </option>
               ))}
             </select>
@@ -65,23 +68,23 @@ export function TelescopeCompare({ initial }: { initial: [string, string] }) {
       </div>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full text-sm">
-          <caption className="sr-only">Порівняння характеристик двох телескопів</caption>
+          <caption className="sr-only">{t('Порівняння характеристик двох телескопів')}</caption>
           <thead>
             <tr className="text-left text-slate-400">
-              <th scope="col" className="py-2 pr-3 font-normal">Характеристика</th>
-              <th scope="col" className="py-2 pr-3 font-medium text-slate-200">{a.name}</th>
-              <th scope="col" className="py-2 font-medium text-slate-200">{b.name}</th>
+              <th scope="col" className="py-2 pr-3 font-normal">{t('Характеристика')}</th>
+              <th scope="col" className="py-2 pr-3 font-medium text-slate-200">{t(a.name)}</th>
+              <th scope="col" className="py-2 font-medium text-slate-200">{t(b.name)}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800">
             <tr>
-              <th scope="row" className="py-2 pr-3 text-left font-normal text-slate-400">Тип</th>
-              <td className="py-2 pr-3 text-slate-200">{DESIGN_LABELS[a.design]}</td>
-              <td className="py-2 text-slate-200">{DESIGN_LABELS[b.design]}</td>
+              <th scope="row" className="py-2 pr-3 text-left font-normal text-slate-400">{t('Тип')}</th>
+              <td className="py-2 pr-3 text-slate-200">{t(DESIGN_LABELS[a.design])}</td>
+              <td className="py-2 text-slate-200">{t(DESIGN_LABELS[b.design])}</td>
             </tr>
             {ROWS.map((row) => (
-              <tr key={row.label}>
-                <th scope="row" className="py-2 pr-3 text-left font-normal text-slate-400">{row.label}</th>
+              <tr key={t(row.label)}>
+                <th scope="row" className="py-2 pr-3 text-left font-normal text-slate-400">{t(row.label)}</th>
                 <td className={`py-2 pr-3 font-mono ${cell(row, a, b)}`}>{row.show(a)}</td>
                 <td className={`py-2 font-mono ${cell(row, b, a)}`}>{row.show(b)}</td>
               </tr>
@@ -89,7 +92,7 @@ export function TelescopeCompare({ initial }: { initial: [string, string] }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-slate-400">Зеленим позначено кращий показник у рядку. Ціни орієнтовні, див. вище.</p>
+      <p className="mt-3 text-xs text-slate-400">{t('Зеленим позначено кращий показник у рядку. Ціни орієнтовні, див. вище.')}</p>
     </section>
   )
 }

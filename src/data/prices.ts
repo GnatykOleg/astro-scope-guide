@@ -1,9 +1,11 @@
+import { msg } from '../i18n/translate'
+
 /**
  * Approximate kit prices in USD; the single place to update.
  * Prices depend on brand, bundle, exchange rate and shop, so the UI always shows
  * them together with PRICES_AS_OF. When you change the numbers, change the year too.
  */
-export const PRICES_AS_OF = '2026 рік'
+export const PRICES_AS_OF = msg('2026 рік')
 
 export const PRICES: Record<string, { from: number; to: number }> = {
   'refractor-70-700': { from: 70, to: 120 },

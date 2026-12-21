@@ -1,4 +1,5 @@
 import type { SkyObjectId } from '../data/skyObjects'
+import { msg } from '../i18n/translate'
 
 export interface SimulatorSettings {
   /** Telescope aperture, mm */
@@ -51,30 +52,30 @@ export const LIMITS = {
 export const BORTLE_NELM = [7.6, 7.3, 6.8, 6.3, 5.8, 5.3, 4.8, 4.3, 4.0]
 
 export const BORTLE_LABELS = [
-  'Ідеально темне небо',
-  'Типове темне небо',
-  'Сільське небо',
-  'Сільсько-передмістя',
-  'Передмістя',
-  'Яскраве передмістя',
-  'Передмістя / місто',
-  'Місто',
-  'Центр міста',
+  msg('Ідеально темне небо'),
+  msg('Типове темне небо'),
+  msg('Сільське небо'),
+  msg('Сільсько-передмістя'),
+  msg('Передмістя'),
+  msg('Яскраве передмістя'),
+  msg('Передмістя / місто'),
+  msg('Місто'),
+  msg('Центр міста'),
 ]
 
 /** Typical eyepiece designs and their apparent field of view, degrees. */
 export const EYEPIECE_TYPES = [
-  { afov: 45, label: 'Простий (Кельнер) · 45°' },
-  { afov: 52, label: 'Плессл · 52°' },
-  { afov: 68, label: 'Ширококутний · 68°' },
-  { afov: 82, label: 'Надширокий · 82°' },
+  { afov: 45, label: msg('Простий (Кельнер) · 45°') },
+  { afov: 52, label: msg('Плессл · 52°') },
+  { afov: 68, label: msg('Ширококутний · 68°') },
+  { afov: 82, label: msg('Надширокий · 82°') },
 ] as const
 
 export const BARLOW_OPTIONS = [1, 2, 3] as const
 
 /** Typical seeing (blur from air turbulence), arcseconds. */
 export const SEEING_ARCSEC = [0.7, 1.2, 2, 3, 4.5]
-export const SEEING_LABELS = ['Відмінний', 'Добрий', 'Середній', 'Поганий', 'Дуже поганий']
+export const SEEING_LABELS = [msg('Відмінний'), msg('Добрий'), msg('Середній'), msg('Поганий'), msg('Дуже поганий')]
 
 /** Nearest known eyepiece field, so arbitrary input still maps to a listed design. */
 export const snapAfov = (afov: number) =>
@@ -105,6 +106,6 @@ export const effectiveLimit = (s: SimulatorSettings) =>
 export const MOON_SYNODIC_DAYS = 29.53
 
 export function moonPhaseName(age: number): string {
-  const names = ['Новий місяць', 'Молодий серп', 'Перша чверть', 'Зростаючий', 'Повня', 'Спадний', 'Остання чверть', 'Старий серп']
+  const names = [msg('Новий місяць'), msg('Молодий серп'), msg('Перша чверть'), msg('Зростаючий'), msg('Повня'), msg('Спадний'), msg('Остання чверть'), msg('Старий серп')]
   return names[Math.floor(((age / MOON_SYNODIC_DAYS) * 8 + 0.5) % 8)]
 }

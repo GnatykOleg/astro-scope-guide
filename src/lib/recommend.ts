@@ -1,4 +1,5 @@
 import { TELESCOPES, type Target, type Telescope } from '../data/telescopes'
+import { msg, tr } from '../i18n/translate'
 import { limitingMagnitude, type TelescopePreset } from './optics'
 
 export type LocationId = 'balcony' | 'yard' | 'car'
@@ -22,15 +23,15 @@ export interface Recommendation {
 const LOCATIONS: Record<LocationId, { bortle: number; hint: string }> = {
   balcony: {
     bortle: 8,
-    hint: 'Міський балкон — це приблизно Bortle 8: видно лише яскраві зорі (до ~4,3 m), Чумацького Шляху немає. Галактики й туманності майже недосяжні, зате Місяць, планети та подвійні зорі показують себе чудово.',
+    hint: msg('Міський балкон — це приблизно Bortle 8: видно лише яскраві зорі (до ~4,3 m), Чумацького Шляху немає. Галактики й туманності майже недосяжні, зате Місяць, планети та подвійні зорі показують себе чудово.'),
   },
   yard: {
     bortle: 6,
-    hint: 'Приватний двір або дача на околиці — зазвичай Bortle 5–6 (гранична величина ~5,3 m). Чумацький Шлях ледь вгадується; яскраві скупчення й туманності (M42, M13, M31) видно, слабкі — вже ні.',
+    hint: msg('Приватний двір або дача на околиці — зазвичай Bortle 5–6 (гранична величина ~5,3 m). Чумацький Шлях ледь вгадується; яскраві скупчення й туманності (M42, M13, M31) видно, слабкі — вже ні.'),
   },
   car: {
     bortle: 3,
-    hint: 'Виїзд за місто, подалі від великих населених пунктів, — це Bortle 3 (до ~6,8 m). Чумацький Шлях має структуру, а галактики й туманності розкриваються по-справжньому.',
+    hint: msg('Виїзд за місто, подалі від великих населених пунктів, — це Bortle 3 (до ~6,8 m). Чумацький Шлях має структуру, а галактики й туманності розкриваються по-справжньому.'),
   },
 }
 
@@ -60,34 +61,34 @@ function buildReasons(t: Telescope, a: Answers): string[] {
   if (a.location === 'balcony') {
     reasons.push(
       portability >= 4
-        ? 'Компактна труба зручна для балкона, де мало місця.'
-        : 'Для балкона він громіздкий: розгляньте виніс у двір чи на дах.',
+        ? tr('Компактна труба зручна для балкона, де мало місця.')
+        : tr('Для балкона він громіздкий: розгляньте виніс у двір чи на дах.'),
     )
   } else if (a.location === 'yard') {
     reasons.push(
       portability >= 3
-        ? 'Легко виноситься у двір і швидко готується до спостережень.'
-        : 'У дворі чи на дачі його зручно залишати вдома у зібраному вигляді й виносити на ніч.',
+        ? tr('Легко виноситься у двір і швидко готується до спостережень.')
+        : tr('У дворі чи на дачі його зручно залишати вдома у зібраному вигляді й виносити на ніч.'),
     )
   } else {
     reasons.push(
       t.aperture >= 200
-        ? 'На виїздах за місто на темному небі велика апертура розкривається повністю.'
-        : 'Легко вмістити в авто й швидко розгорнути на виїзді.',
+        ? tr('На виїздах за місто на темному небі велика апертура розкривається повністю.')
+        : tr('Легко вмістити в авто й швидко розгорнути на виїзді.'),
     )
   }
 
-  reasons.push(t.targetNotes[a.target])
+  reasons.push(tr(t.targetNotes[a.target]))
 
   if (a.ease === 'easy') {
     reasons.push(
       t.ratings.ease >= 4
-        ? 'Не потребує юстування: дістав, навів і дивишся.'
-        : 'Потребує юстування (кілька хвилин раз на кілька виїздів) — це компроміс заради більшої апертури.',
+        ? tr('Не потребує юстування: дістав, навів і дивишся.')
+        : tr('Потребує юстування (кілька хвилин раз на кілька виїздів) — це компроміс заради більшої апертури.'),
     )
   } else {
     reasons.push(
-      `Ви готові налаштовувати техніку: апертура ${t.aperture} мм дає більше світла й деталей за ті самі гроші.`,
+      tr('Ви готові налаштовувати техніку: апертура {mm} мм дає більше світла й деталей за ті самі гроші.', { mm: t.aperture }),
     )
   }
 
@@ -114,12 +115,12 @@ export interface Rejection {
 
 /** The first answer-specific weakness of a telescope, or a generic comparison when it has none. */
 function rejectionReason(t: Telescope, best: Telescope, a: Answers, match: number, bestMatch: number): string {
-  if (a.location === 'balcony' && t.ratings.portability <= 2) return 'Громіздкий для балкона: важко виносити й ніде зберігати.'
-  if (a.target === 'deep' && t.ratings.deepSky <= 2) return 'Для галактик і туманностей замало апертури чи надто довгий фокус.'
-  if (a.target === 'moon' && t.ratings.planetary <= 3) return 'На Місяці й планетах поступається варіантам із вищим контрастом.'
-  if (a.ease === 'easy' && t.ratings.ease <= 3) return 'Потребує юстування або налаштування, а ви хочете «дістав і дивись».'
-  if (t.aperture < best.aperture * 0.8) return `Менша апертура (${t.aperture} мм проти ${best.aperture} мм): менше світла й деталей.`
-  return `За сукупністю ваших відповідей трохи поступається (${match}% проти ${bestMatch}%).`
+  if (a.location === 'balcony' && t.ratings.portability <= 2) return tr('Громіздкий для балкона: важко виносити й ніде зберігати.')
+  if (a.target === 'deep' && t.ratings.deepSky <= 2) return tr('Для галактик і туманностей замало апертури чи надто довгий фокус.')
+  if (a.target === 'moon' && t.ratings.planetary <= 3) return tr('На Місяці й планетах поступається варіантам із вищим контрастом.')
+  if (a.ease === 'easy' && t.ratings.ease <= 3) return tr('Потребує юстування або налаштування, а ви хочете «дістав і дивись».')
+  if (t.aperture < best.aperture * 0.8) return tr('Менша апертура ({a} мм проти {b} мм): менше світла й деталей.', { a: t.aperture, b: best.aperture })
+  return tr('За сукупністю ваших відповідей трохи поступається ({match}% проти {best}%).', { match, best: bestMatch })
 }
 
 /** Telescopes that were not recommended, with the reason for each. */
@@ -147,7 +148,7 @@ export function recommend(answers: Answers): Recommendation[] {
     match: Math.round((score / MAX_SCORE) * 100),
     reasons: buildReasons(t, answers),
     preset: { aperture: t.aperture, focalLength: t.focalLength, bortle: loc.bortle },
-    bortleHint: loc.hint,
+    bortleHint: tr(loc.hint),
     limitingMag: limitingMagnitude(t.aperture, loc.bortle),
   }))
 }
