@@ -4,6 +4,22 @@
   color-scheme: dark;
 }
 
+/* Tailwind v4 не ставить курсор-руку на кнопки: повертаємо для всього клікабельного */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab'],
+  a[href],
+  summary,
+  select,
+  input[type='range']:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
 body {
   @apply bg-slate-950 text-slate-100 antialiased;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
