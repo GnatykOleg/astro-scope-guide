@@ -32,15 +32,17 @@ Vite 8, React 19, TypeScript, Tailwind CSS v4 (плагін `@tailwindcss/vite`,
 - `src/components/InfoTip.tsx`, `src/data/glossary.ts` — значок «i» з поясненням термінів (Бортл, апертура, збільшення тощо)
 - `src/data/telescopes.ts` — каталог телескопів (оптичні характеристики, вага, оцінки, плюси/мінуси, «що докупити»); новий телескоп потребує запису й у `prices.ts`
 - `src/data/prices.ts` — орієнтовні ціни в $ і рік `PRICES_AS_OF`; лише для показу, у підборі не враховуються; оновлювати числа разом з роком
-- `src/lib/recommend.ts` — рушій підбору (3 питання: місце, ціль, складність — зважені бали; бюджет не враховується)
+- `src/lib/recommend.ts` — рушій підбору (3 питання: місце, ціль, складність — зважені бали; бюджет не враховується; «практичність» штрафує громіздкі телескопи для балкона; ціна лише вирішує, чи показати дешевий «Недорогий старт», і ніколи не впливає на ранжування)
 - `src/lib/optics.ts` — тип `SimulatorSettings`, формули оптики, шкала Бортла
-- `e2e/` — тести Playwright (`helpers.ts` з `trackErrors`, `answerQuiz`); `playwright.config.ts` у корені
+- `e2e/` — тести Playwright (`helpers.ts` з `trackErrors`, `answerQuiz`; `fixtures.ts` з підміною погодного API; `flow.spec.ts` — наскрізний потік «опитування → симулятор» для всіх комбінацій відповідей); `playwright.config.ts` у корені
 - `src/lib/settingsStorage.ts` — кодування параметрів симулятора в URL (`#/simulator?ap=&fl=&ep=&b=&o=`), валідація/обмеження значень, `localStorage` (параметри, збережені набори, відповіді опитування)
 - `src/components/SavedPresets.tsx` — «Мої налаштування» (іменовані набори параметрів)
 - `src/components/TonightPage.tsx`, `src/lib/tonight.ts` — «Що видно сьогодні»: висота об’єктів увечері для міста й дати (astronomy-engine, ніч = Сонце нижче −6°), заважаючий Місяць
-- `src/data/cities.ts` — міста з координатами, часовим поясом і орієнтовним Бортлом центру (також для вибору Бортла в симуляторі)
-- `src/components/LearnPage.tsx` — «Довідник»: `StartGuide` (з чого почати), `FirstNightChecklist` (галочки в `localStorage`), `CollimationGuide` зі схемами `CollimationDiagram` (SVG), `GlossaryList` (усі терміни з `glossary.ts` із пошуком)
-- `src/components/SourcesList.tsx` — «Джерела й ліцензії» (авторство всіх знімків із даних, бібліотеки, примітки про точність)
+- `src/data/cities.ts` — міста з координатами, часовим поясом і орієнтовним Бортлом центру (лише українські міста; також для вибору Бортла в симуляторі)
+- `src/components/LearnPage.tsx` — «Довідник»: `StartGuide` (з чого почати), `FirstNightChecklist` (галочки в `localStorage`), `CollimationGuide` (лише текст: вільних фото юстування на Commons не знайдено, власні схеми прибрано), `GlossaryList` (терміни з `glossary.ts`: категорії, алфавітний покажчик, пошук), `ResourcesList` («Корисні ресурси» з `src/data/resources.ts`)
+- `src/components/SourcesList.tsx`, `SourcesPage.tsx` — «Джерела й ліцензії» (маршрут `#/sources`, відкривається з футера; авторство всіх знімків із даних, бібліотеки, примітки про точність)
+- `src/components/Footer.tsx` (рік оновлюється сам; не показується в симуляторі, щоб не ламати розкладку без прокрутки), `ScrollToTop.tsx` (кнопка «Нагору» для `<main>`)
+- `src/lib/weather.ts` — хмарність уночі з Open-Meteo (надсилаються лише координати міста); в e2e запит підміняється в `e2e/fixtures.ts` (усі специфікації імпортують `test` звідти), у CI зовнішніх викликів немає
 - Нічний режим: клас `night` на `<html>` + SVG-фільтр `#night-red` в `index.html` (лише червоний канал); гаряча клавіша `N`. Гарячі клавіші симулятора (`+`/`-`, `[`/`]`) — в `App.tsx`
 - `public/og.png` — превʼю для соцмереж (1200×630, Юпітер NASA — суспільне надбання); абсолютний URL у `og:image` веде на GitHub Pages
 - PWA: `public/manifest.webmanifest`, `public/sw.js` (network-first кеш, працює офлайн після першого візиту; реєструється лише в production у `src/main.tsx`); фото лише у WebP, тест `src/data/assets.test.ts` перевіряє, що файли існують, мають вільну ліцензію й не «осиротіли»

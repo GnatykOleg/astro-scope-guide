@@ -1,3 +1,4 @@
+import { PRICES } from '../data/prices'
 import { TELESCOPES, type Target, type Telescope } from '../data/telescopes'
 import { msg, tr } from '../i18n/translate'
 import { limitingMagnitude, type TelescopePreset } from './optics'
@@ -11,7 +12,10 @@ export interface Answers {
   ease: EaseId
 }
 
+export type RecommendationRole = 'best' | 'alternative' | 'starter'
+
 export interface Recommendation {
+  role: RecommendationRole
   telescope: Telescope
   match: number
   reasons: string[]
@@ -50,7 +54,16 @@ function locationScore(t: Telescope, location: LocationId): number {
 
 function easeScore(t: Telescope, ease: EaseId): number {
   if (ease === 'easy') return t.ratings.ease
-  return Math.min(5, t.aperture / 50)
+  // willing to tinker means every telescope is acceptable; simpler ones keep a small edge
+  return 3.5 + t.ratings.ease * 0.3
+}
+
+/** Heavy telescopes are impractical where there is no room or the scope must be carried far. */
+function practicality(t: Telescope, location: LocationId): number {
+  const { portability } = t.ratings
+  if (location === 'balcony') return portability <= 2 ? 0.55 : portability === 3 ? 0.9 : 1
+  if (location === 'yard') return portability <= 1 ? 0.85 : 1
+  return 1
 }
 
 const MAX_SCORE = 5 * 3 + 5 * 2 + 5 * 2
@@ -97,15 +110,26 @@ function buildReasons(t: Telescope, a: Answers): string[] {
 
 const rankAll = (answers: Answers) =>
   TELESCOPES.map((t) => {
-    const score =
+    const raw =
       targetScore(t, answers.target) * 3 + locationScore(t, answers.location) * 2 + easeScore(t, answers.ease) * 2
-    return { t, score }
+    return { t, score: raw * practicality(t, answers.location) }
   }).sort((x, y) => y.score - x.score)
 
-const isPicked = (scored: ReturnType<typeof rankAll>, index: number) => {
-  const top = scored[0]
-  return index < 2 && scored[index].score >= top.score * 0.8
+type Scored = ReturnType<typeof rankAll>
+
+const isPicked = (scored: Scored, index: number) => index < 2 && scored[index].score >= scored[0].score * 0.8
+
+/**
+ * When the best pick is expensive, also offers the cheapest sensible way to start.
+ * Prices never affect the ranking; they only decide whether this extra card is shown.
+ */
+function findStarter(scored: Scored): Scored[number] | undefined {
+  const top = PRICES[scored[0].t.id]
+  if (top.from < 250) return undefined
+  return scored.find((s, i) => !isPicked(scored, i) && PRICES[s.t.id].to <= top.from * 0.4)
 }
+
+const isShown = (scored: Scored, index: number) => isPicked(scored, index) || scored[index] === findStarter(scored)
 
 export interface Rejection {
   telescope: Telescope
@@ -129,7 +153,7 @@ export function explainRejected(answers: Answers): Rejection[] {
   const best = scored[0]
   const bestMatch = Math.round((best.score / MAX_SCORE) * 100)
   return scored
-    .filter((_, i) => !isPicked(scored, i))
+    .filter((_, i) => !isShown(scored, i))
     .map(({ t, score }) => {
       const match = Math.round((score / MAX_SCORE) * 100)
       return { telescope: t, match, reason: rejectionReason(t, best.t, answers, match, bestMatch) }
@@ -141,12 +165,15 @@ export function recommend(answers: Answers): Recommendation[] {
 
   const scored = rankAll(answers)
 
-  const picks = scored.filter((_, i) => isPicked(scored, i))
+  const picks = scored.filter((_, i) => isPicked(scored, i)).map((s, i) => ({ ...s, role: (i === 0 ? 'best' : 'alternative') as RecommendationRole }))
+  const starter = findStarter(scored)
+  if (starter) picks.push({ ...starter, role: 'starter' })
 
-  return picks.map(({ t, score }) => ({
+  return picks.map(({ t, score, role }) => ({
+    role,
     telescope: t,
     match: Math.round((score / MAX_SCORE) * 100),
-    reasons: buildReasons(t, answers),
+    reasons: role === 'starter' ? [tr('Недорогий старт: коштує в кілька разів менше за головну рекомендацію, тож можна спершу переконатися, що хобі вам до душі.'), ...buildReasons(t, answers)] : buildReasons(t, answers),
     preset: { aperture: t.aperture, focalLength: t.focalLength, bortle: loc.bortle },
     bortleHint: tr(loc.hint),
     limitingMag: limitingMagnitude(t.aperture, loc.bortle),

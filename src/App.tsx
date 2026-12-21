@@ -1,7 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, BookOpen, Compass, Eye, Flashlight, Moon, Telescope } from 'lucide-react'
 import { ControlsPanel } from './components/ControlsPanel'
+import { Footer } from './components/Footer'
 import { HomePage } from './components/HomePage'
+import { InfoTip } from './components/InfoTip'
+import { ScrollToTop } from './components/ScrollToTop'
 import { EyepieceViewport } from './components/EyepieceViewport'
 import { TelescopeIllustration } from './components/TelescopeIllustration'
 import { TelescopeRecommender } from './components/TelescopeRecommender'
@@ -13,9 +16,10 @@ import { msg } from './i18n/translate'
 
 // pages that are not needed at first load (and pull in astronomy-engine and the glossary) are split out
 const TonightPage = lazy(() => import('./components/TonightPage').then((m) => ({ default: m.TonightPage })))
+const SourcesPage = lazy(() => import('./components/SourcesPage').then((m) => ({ default: m.SourcesPage })))
 const LearnPage = lazy(() => import('./components/LearnPage').then((m) => ({ default: m.LearnPage })))
 
-type Tab = 'home' | 'simulator' | 'recommender' | 'tonight' | 'learn'
+type Tab = 'home' | 'simulator' | 'recommender' | 'tonight' | 'learn' | 'sources'
 
 // same order as the cards on the home page
 const TABS = [
@@ -28,7 +32,7 @@ const TABS = [
 /** The active section lives in the URL hash, so deep links and browser Back work (also on GitHub Pages). */
 const parseHash = (): { tab: Tab; params: URLSearchParams } => {
   const [path, query = ''] = window.location.hash.replace(/^#\/?/, '').split('?')
-  const tab: Tab = path === 'simulator' || path === 'recommender' || path === 'tonight' || path === 'learn' ? path : 'home'
+  const tab: Tab = path === 'simulator' || path === 'recommender' || path === 'tonight' || path === 'learn' || path === 'sources' ? path : 'home'
   return { tab, params: new URLSearchParams(query) }
 }
 
@@ -79,6 +83,8 @@ export default function App() {
   const [visited, setVisited] = useState<Tab[]>([])
   const [tab, setTab] = useState<Tab>(() => parseHash().tab)
   const [settings, setSettings] = useState<SimulatorSettings>(initialSettings)
+  const mainRef = useRef<HTMLElement>(null)
+  const [scrolled, setScrolled] = useState(false)
 
   if (!visited.includes(tab)) setVisited([...visited, tab])
 
@@ -92,6 +98,7 @@ export default function App() {
       if (next === 'simulator' && hasSettingsParams(params)) setSettings((s) => decodeSettings(params, s))
       if (next === 'recommender') setApplied(null)
       window.scrollTo({ top: 0 })
+      mainRef.current?.scrollTo({ top: 0 })
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
@@ -174,20 +181,23 @@ export default function App() {
           })}
         </nav>
 
+        <div className="ml-auto flex items-center gap-1.5">
         <button
           type="button"
           aria-pressed={night}
           onClick={() => setNight((v) => !v)}
           title={t('Нічний режим (N)')}
-          className={`ml-auto inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition focus-visible:outline-2 focus-visible:outline-indigo-300 ${night ? 'border-indigo-400 bg-indigo-500/15 text-indigo-100' : 'border-slate-700 text-slate-300 hover:border-slate-500'}`}
+          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition focus-visible:outline-2 focus-visible:outline-indigo-300 ${night ? 'border-indigo-400 bg-indigo-500/15 text-indigo-100' : 'border-slate-700 text-slate-300 hover:border-slate-500'}`}
         >
           <Flashlight className="size-4" />
           {t('Нічний режим')}
         </button>
+        <InfoTip term="nightMode" />
+        </div>
         <LanguageSwitch />
       </header>
 
-      <main className="min-h-0 flex-1 overflow-auto p-4">
+      <main ref={mainRef} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 400)} className="flex min-h-0 flex-1 flex-col overflow-auto p-4">
         <div id="panel-home" role="tabpanel" aria-labelledby="tab-home" hidden={tab !== 'home'}>
           <HomePage onOpenSimulator={() => goTo('simulator')} onOpenRecommender={() => goTo('recommender')} onOpenTonight={() => goTo('tonight')} onOpenLearn={() => goTo('learn')} />
         </div>
@@ -242,7 +252,18 @@ export default function App() {
             </Suspense>
           )}
         </div>
+
+        <div id="panel-sources" role="tabpanel" aria-label={t('Джерела й ліцензії')} hidden={tab !== 'sources'}>
+          {visited.includes('sources') && (
+            <Suspense fallback={<Loading />}>
+              <SourcesPage />
+            </Suspense>
+          )}
+        </div>
+
+        {tab !== 'simulator' && <Footer />}
       </main>
+      <ScrollToTop visible={scrolled} onClick={() => mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' })} />
     </div>
   )
 }

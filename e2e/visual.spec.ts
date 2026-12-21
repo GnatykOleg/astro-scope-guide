@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // Baselines live next to this file. Regenerate after an intended rendering change:
 //   npm run test:visual -- --update-snapshots

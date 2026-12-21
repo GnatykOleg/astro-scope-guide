@@ -6,10 +6,10 @@ Live site: <https://gnatykoleg.github.io/astro-scope-guide/>
 
 ## Features
 
-- **Telescope finder.** A three-question wizard (location, target, setup complexity) that recommends one or two telescopes from a catalog of nine, with photos, pros and cons, weight, approximate prices (USD, dated), a "what to buy extra" list, reasons why the other models were not chosen, and a side-by-side comparison of any two telescopes.
+- **Telescope finder.** A three-question wizard (location, target, setup complexity) that recommends up to three telescopes (best pick, alternative and, when the best one is expensive, a much cheaper starter) from a catalog of nine, with photos, pros and cons, weight, approximate prices (USD, dated), a "what to buy extra" list, reasons why the other models were not chosen, and a side-by-side comparison of any two telescopes.
 - **Eyepiece simulator.** A circular eyepiece view on canvas: stars by limiting magnitude, real photos of the Moon (with phases), Jupiter, Saturn, M31, M42, M13, M45, the Double Cluster and M57 drawn at their true angular size. Controls for aperture, focal length, eyepiece focal length and type, Barlow lens, Bortle sky class (also by city), seeing and dark adaptation, plus sky drift for an untracked mount. Shareable links, saved presets and keyboard shortcuts.
-- **What's up tonight.** Ephemerides for a chosen city and date (via `astronomy-engine`): altitude and best time for the Moon, planets and deep-sky objects, with a warning when the Moon interferes.
-- **Guides.** Where to start, a first-night checklist, illustrated collimation steps, a glossary and a sources/licenses page.
+- **What's up tonight.** Ephemerides for a chosen city and date (via `astronomy-engine`): altitude and best time for the Moon, planets and deep-sky objects, with a warning when the Moon interferes. It also shows the average night cloud cover from the free [Open-Meteo](https://open-meteo.com) forecast (only the city coordinates are sent; the city list is Ukrainian cities only) and links to Windy and the light pollution map.
+- **Guides.** Where to start, a first-night checklist, collimation steps (text only), a categorized glossary with an alphabetical index and search, a list of useful external resources (Windy, Light Pollution Map, Clear Outside, Stellarium Web and more). A footer with an auto-updating year links to the sources/licenses page; a scroll-to-top button helps on long pages.
 - **Platform.** Ukrainian and English UI, a red night mode, offline support (PWA), responsive layout with a sticky eyepiece on phones.
 
 ## Stack
@@ -32,7 +32,7 @@ Playwright runs a desktop and a mobile profile. `npm run test:e2e:headed` and `n
 
 ## Project structure
 
-- `src/App.tsx` — header with tabs, language and night-mode switches, shared simulator state, hash routing (`#/`, `#/recommender`, `#/simulator`, `#/tonight`, `#/learn`)
+- `src/App.tsx` — header with tabs, language and night-mode switches, shared simulator state, hash routing (`#/`, `#/recommender`, `#/simulator`, `#/tonight`, `#/learn`, `#/sources`)
 - `src/components/` — one component per file (home, recommender, simulator controls and viewport, tonight page, guides)
 - `src/lib/` — optics formulas, the recommendation engine, the sky renderer, the ephemeris helper, URL and `localStorage` persistence
 - `src/data/` — telescope catalog, sky objects and photo credits, prices, cities, glossary

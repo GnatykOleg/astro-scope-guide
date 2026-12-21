@@ -40,6 +40,9 @@ export interface TonightReport {
   moonIllumination: number
   /** True when the Sun gets below -18° (no twilight glow all night) */
   fullDark: boolean
+  /** First and last sample with the Sun below -6°; null when there is no such night */
+  nightStart: Date | null
+  nightEnd: Date | null
 }
 
 function altitude(target: Target, time: Astronomy.AstroTime, observer: Astronomy.Observer): number {
@@ -92,5 +95,12 @@ export function tonightReport(dateIso: string, lat: number, lon: number): Tonigh
 
   const rank = { good: 0, low: 1, never: 2 }
   entries.sort((a, b) => rank[a.verdict] - rank[b.verdict] || b.maxAlt - a.maxAlt)
-  return { entries, moonAge, moonIllumination, fullDark: minSun < -18 }
+  return {
+    entries,
+    moonAge,
+    moonIllumination,
+    fullDark: minSun < -18,
+    nightStart: night[0]?.date ?? null,
+    nightEnd: night.at(-1)?.date ?? null,
+  }
 }

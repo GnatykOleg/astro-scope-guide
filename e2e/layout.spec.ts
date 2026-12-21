@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 for (const route of ['/#/', '/#/recommender', '/#/simulator', '/#/tonight', '/#/learn']) {
   test(`no horizontal overflow: ${route}`, async ({ page }) => {

@@ -1,16 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { tab } from './helpers'
 
 test('night mode toggles the red filter and persists', async ({ page }) => {
   await page.goto('/#/simulator')
-  const toggle = page.getByRole('button', { name: 'Нічний режим' })
+  const toggle = page.getByRole('button', { name: 'Нічний режим', exact: true })
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
   await toggle.click()
   await expect(page.locator('html')).toHaveClass(/night/)
   expect(await page.locator('#root').evaluate((el) => getComputedStyle(el).filter)).toContain('night-red')
   await page.reload()
   await expect(page.locator('html')).toHaveClass(/night/)
-  await page.getByRole('button', { name: 'Нічний режим' }).click()
+  await page.getByRole('button', { name: 'Нічний режим', exact: true }).click()
   await expect(page.locator('html')).not.toHaveClass(/night/)
 })
 
@@ -55,7 +55,8 @@ test('page has description and social preview meta tags', async ({ page }) => {
 
 test('sources page credits every photo and library', async ({ page }) => {
   await page.goto('/#/learn')
-  await page.getByRole('button', { name: 'Джерела й ліцензії', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Нижнє меню' }).getByRole('link', { name: 'Джерела й ліцензії' }).click()
+  await expect(page).toHaveURL(/#\/sources/)
   const skyHeading = page.getByRole('heading', { name: 'Знімки неба' })
   await expect(skyHeading).toBeVisible()
   const sky = skyHeading.locator('xpath=..').getByRole('listitem')
