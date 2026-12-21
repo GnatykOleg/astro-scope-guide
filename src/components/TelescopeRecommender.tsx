@@ -94,7 +94,7 @@ function ResultCard({
       className={`rounded-xl border p-6 ${best ? 'border-indigo-500/50 bg-slate-900/80' : 'border-slate-800 bg-slate-900/50'}`}
     >
       <figure className="mb-5 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-        <TelescopeIllustration design={t.design} className="mx-auto h-44 w-full max-w-sm" />
+        <TelescopeIllustration design={t.design} className="mx-auto h-60 w-full max-w-md" />
         <figcaption className="mt-1 text-center text-xs text-slate-500">{DESIGN_LABELS[t.design]}</figcaption>
       </figure>
 

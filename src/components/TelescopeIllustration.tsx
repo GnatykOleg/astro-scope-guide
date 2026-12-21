@@ -191,7 +191,7 @@ export function TelescopeIllustration({ design, className }: Props) {
   const Drawing = DRAWINGS[design]
   const label = DESIGN_LABELS[design]
   return (
-    <svg viewBox="0 0 240 160" role="img" aria-label={label} className={className}>
+    <svg viewBox="14 26 212 130" role="img" aria-label={label} className={className}>
       <title>{label}</title>
       <Drawing />
     </svg>
