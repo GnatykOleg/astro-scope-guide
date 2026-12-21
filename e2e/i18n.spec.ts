@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 const CYRILLIC = /[А-Яа-яІіЇїЄєҐґ]/
 
@@ -27,7 +27,7 @@ test('the language switch translates the interface and persists', async ({ page 
   await expect(page.getByRole('tab', { name: 'Симулятор окуляра' })).toBeVisible()
 })
 
-for (const route of ['/#/', '/#/recommender', '/#/simulator', '/#/simulator?o=moon', '/#/simulator?o=m57', '/#/tonight', '/#/learn']) {
+for (const route of ['/#/', '/#/recommender', '/#/simulator', '/#/simulator?o=moon', '/#/simulator?o=m57', '/#/tonight', '/#/learn', '/#/sources']) {
   test(`no Ukrainian text left in English mode: ${route}`, async ({ page }) => {
     await page.goto(route)
     await switchTo(page, 'en')
@@ -40,7 +40,7 @@ for (const route of ['/#/', '/#/recommender', '/#/simulator', '/#/simulator?o=mo
 test('English mode: learn sections, quiz results and comparison are fully translated', async ({ page }) => {
   await page.goto('/#/learn')
   await switchTo(page, 'en')
-  for (const name of ['First night', 'Collimation', 'Glossary', 'Sources and licenses']) {
+  for (const name of ['First night', 'Collimation', 'Glossary', 'Useful resources']) {
     await page.getByRole('group', { name: 'Guide sections' }).getByRole('button', { name, exact: true }).click()
     expect(await pageText(page)).not.toMatch(CYRILLIC)
   }

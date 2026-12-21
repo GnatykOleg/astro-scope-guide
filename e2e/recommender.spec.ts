@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { answerQuiz } from './helpers'
 
 test('quiz: 3 questions, Back returns to the previous one', async ({ page }) => {
@@ -13,17 +13,17 @@ test('quiz: 3 questions, Back returns to the previous one', async ({ page }) => 
 
 test('no mentions of budget or hryvnia in the recommender', async ({ page }) => {
   await page.goto('/#/recommender')
-  await expect(page.locator('#panel-recommender')).not.toContainText(/бюджет|₴/i)
+  await expect(page.locator('#panel-recommender')).not.toContainText(/ваш бюджет|₴|грн/i)
   await answerQuiz(page)
-  await expect(page.locator('#panel-recommender')).not.toContainText(/бюджет|₴/i)
+  await expect(page.locator('#panel-recommender')).not.toContainText(/ваш бюджет|₴|грн/i)
 })
 
-test('cards: 1-2 telescopes, USD price with year, photo loaded with credit', async ({ page }) => {
+test('cards: 1-3 telescopes, USD price with year, photo loaded with credit', async ({ page }) => {
   await answerQuiz(page)
   const cards = page.locator('article')
   const n = await cards.count()
   expect(n).toBeGreaterThanOrEqual(1)
-  expect(n).toBeLessThanOrEqual(2)
+  expect(n).toBeLessThanOrEqual(3)
   for (let i = 0; i < n; i++) {
     const card = cards.nth(i)
     await expect(card).toContainText(/Орієнтовна ціна: ≈ \$\d+/)

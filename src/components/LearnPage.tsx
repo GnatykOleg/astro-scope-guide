@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { CollimationGuide } from './CollimationGuide'
 import { FirstNightChecklist } from './FirstNightChecklist'
 import { GlossaryList } from './GlossaryList'
-import { SourcesList } from './SourcesList'
+import { ResourcesList } from './ResourcesList'
 import { StartGuide } from './StartGuide'
 import { useT } from '../i18n/context'
 
@@ -12,7 +12,7 @@ const SECTIONS = [
   { id: 'checklist', label: msg('Перша ніч') },
   { id: 'collimation', label: msg('Юстування') },
   { id: 'glossary', label: msg('Словник') },
-  { id: 'sources', label: msg('Джерела й ліцензії') },
+  { id: 'resources', label: msg('Корисні ресурси') },
 ] as const
 
 type SectionId = (typeof SECTIONS)[number]['id']
@@ -51,7 +51,7 @@ export function LearnPage({ onOpen }: Props) {
       {section === 'checklist' && <FirstNightChecklist />}
       {section === 'collimation' && <CollimationGuide />}
       {section === 'glossary' && <GlossaryList />}
-      {section === 'sources' && <SourcesList />}
+      {section === 'resources' && <ResourcesList />}
     </div>
   )
 }

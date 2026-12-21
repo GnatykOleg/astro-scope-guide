@@ -32,10 +32,6 @@ export const CITIES: City[] = [
   { name: 'Чернівці', lat: 48.29, lon: 25.94, tz: 'Europe/Kyiv', bortle: 7 },
   { name: 'Луцьк', lat: 50.75, lon: 25.34, tz: 'Europe/Kyiv', bortle: 6 },
   { name: 'Ужгород', lat: 48.62, lon: 22.29, tz: 'Europe/Kyiv', bortle: 6 },
-  { name: 'Варшава', lat: 52.23, lon: 21.01, tz: 'Europe/Warsaw', bortle: 8 },
-  { name: 'Берлін', lat: 52.52, lon: 13.4, tz: 'Europe/Berlin', bortle: 8 },
-  { name: 'Прага', lat: 50.08, lon: 14.43, tz: 'Europe/Prague', bortle: 8 },
-  { name: 'Лондон', lat: 51.51, lon: -0.13, tz: 'Europe/London', bortle: 8 },
 ]
 
 export const getCity = (name: string): City => CITIES.find((c) => c.name === name) ?? CITIES[0]

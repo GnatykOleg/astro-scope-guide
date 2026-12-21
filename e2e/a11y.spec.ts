@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { answerQuiz } from './helpers'
 
 const scan = async (page: import('@playwright/test').Page) => {
@@ -41,4 +41,29 @@ test('accessibility: learn sections', async ({ page }) => {
     await page.getByRole('button', { name, exact: true }).click()
     await scan(page)
   }
+})
+
+test('accessibility: sources page and footer', async ({ page }) => {
+  await page.goto('/#/sources')
+  await expect(page.getByRole('heading', { name: 'Джерела й ліцензії', level: 2 })).toBeVisible()
+  await scan(page)
+})
+
+test('accessibility: tonight with cloud forecast', async ({ page }) => {
+  await page.goto('/#/tonight')
+  await expect(page.getByTestId('cloud-result')).toBeVisible()
+  await scan(page)
+})
+
+test('accessibility: glossary with categories and index', async ({ page }) => {
+  await page.goto('/#/learn')
+  await page.getByRole('button', { name: 'Словник', exact: true }).click()
+  await page.getByRole('button', { name: 'Небо й умови', exact: true }).click()
+  await scan(page)
+})
+
+test('accessibility: useful resources', async ({ page }) => {
+  await page.goto('/#/learn')
+  await page.getByRole('button', { name: 'Корисні ресурси', exact: true }).click()
+  await scan(page)
 })

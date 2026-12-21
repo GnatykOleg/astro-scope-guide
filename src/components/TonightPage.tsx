@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react'
-import { Moon } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Cloud, ExternalLink, Moon } from 'lucide-react'
 import { CITIES, getCity } from '../data/cities'
 import { getSkyObject } from '../data/skyObjects'
 import type { SimulatorSettings } from '../lib/optics'
 import { currentLocale, msg } from '../i18n/translate'
 import { tonightReport, type TonightEntry } from '../lib/tonight'
+import { cloudVerdict, fetchNightClouds, inForecastRange, type CloudVerdict } from '../lib/weather'
+import { lightPollutionUrl, windyUrl } from '../data/resources'
 import { useT } from '../i18n/context'
 
 const VERDICT_TEXT: Record<TonightEntry['verdict'], string> = {
@@ -18,6 +20,20 @@ const VERDICT_STYLE: Record<TonightEntry['verdict'], string> = {
   low: msg('text-amber-300'),
   never: msg('text-slate-400'),
 }
+
+const CLOUD_TEXT: Record<CloudVerdict, string> = {
+  clear: msg('Небо переважно ясне — вечір підходить для спостережень.'),
+  partly: msg('Мінлива хмарність — деякі години можуть бути придатними.'),
+  overcast: msg('Здебільшого хмарно — об’єктів, імовірно, не буде видно.'),
+}
+
+const CLOUD_STYLE: Record<CloudVerdict, string> = {
+  clear: 'text-emerald-300',
+  partly: 'text-amber-300',
+  overcast: 'text-rose-300',
+}
+
+type CloudState = { status: 'idle' | 'loading' | 'error' | 'unavailable' } | { status: 'ok'; pct: number }
 
 const todayIso = () => {
   const d = new Date()
@@ -37,6 +53,26 @@ export function TonightPage({ onOpenInSimulator }: Props) {
   const city = getCity(cityName)
 
   const report = useMemo(() => (date ? tonightReport(date, city.lat, city.lon) : null), [date, city])
+  const nightStart = report?.nightStart ?? null
+  const nightEnd = report?.nightEnd ?? null
+  const [clouds, setClouds] = useState<{ key: string; state: CloudState }>({ key: '', state: { status: 'idle' } })
+  const cloudKey = `${city.name}|${date}`
+  const cloudState: CloudState = clouds.key === cloudKey ? clouds.state : { status: 'loading' }
+
+  useEffect(() => {
+    const done = (state: CloudState) => setClouds({ key: cloudKey, state })
+    if (!date || !nightStart || !nightEnd || !inForecastRange(date)) {
+      // Deferred so that the state is not set synchronously inside the effect.
+      const timer = setTimeout(() => done({ status: 'unavailable' }), 0)
+      return () => clearTimeout(timer)
+    }
+    const ctrl = new AbortController()
+    fetchNightClouds(city.lat, city.lon, nightStart, nightEnd, ctrl.signal)
+      .then((pct) => done({ status: 'ok', pct }))
+      .catch(() => !ctrl.signal.aborted && done({ status: 'error' }))
+    return () => ctrl.abort()
+  }, [cloudKey, date, city.lat, city.lon, nightStart, nightEnd])
+
   const time = new Intl.DateTimeFormat(currentLocale(), { hour: '2-digit', minute: '2-digit', timeZone: city.tz })
 
   const field =
@@ -79,6 +115,37 @@ export function TonightPage({ onOpenInSimulator }: Props) {
               <div className="mt-1 text-xs text-slate-400">
                 {t('Бортл центру міста ≈ {n}; за містом небо темніше на 2–4 класи. Час локальний для міста.', { n: city.bortle })}
               </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-300">
+            <div className="flex items-start gap-3">
+              <Cloud className="mt-0.5 size-5 shrink-0 text-indigo-300" />
+              <div aria-live="polite">
+                <div className="font-medium text-slate-200">{t('Хмарність уночі')}</div>
+                {cloudState.status === 'loading' && <div className="text-slate-400">{t('Завантажуємо прогноз…')}</div>}
+                {cloudState.status === 'ok' && (
+                  <div data-testid="cloud-result">
+                    <span className={`font-semibold ${CLOUD_STYLE[cloudVerdict(cloudState.pct)]}`}>
+                      {t('У середньому {pct}%.', { pct: Math.round(cloudState.pct) })}
+                    </span>{' '}
+                    {t(CLOUD_TEXT[cloudVerdict(cloudState.pct)])}
+                  </div>
+                )}
+                {cloudState.status === 'error' && <div className="text-amber-300">{t('Не вдалося завантажити прогноз хмарності. Перевірте з’єднання або відкрийте Windy.')}</div>}
+                {cloudState.status === 'unavailable' && (
+                  <div className="text-slate-400">{t('Прогноз хмарності доступний приблизно на 2 тижні вперед і на кілька місяців назад.')}</div>
+                )}
+                <div className="mt-1 text-xs text-slate-400">{t('Дані: Open-Meteo. Це модельний прогноз, а не гарантія.')}</div>
+              </div>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+              <a href={windyUrl(city.lat, city.lon)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-indigo-300 hover:text-indigo-200">
+                {t('Хмари на Windy')} <ExternalLink className="size-3" aria-hidden />
+              </a>
+              <a href={lightPollutionUrl(city.lat, city.lon)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-indigo-300 hover:text-indigo-200">
+                {t('Світлове забруднення місця')} <ExternalLink className="size-3" aria-hidden />
+              </a>
             </div>
           </div>
 

@@ -93,7 +93,7 @@ function ResultCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className={`mb-1 text-xs font-medium uppercase tracking-wider ${best ? 'text-indigo-300' : 'text-slate-400'}`}>
-            {best ? t('Найкращий вибір') : t('Альтернатива')}
+            {rec.role === 'best' ? t('Найкращий вибір') : rec.role === 'starter' ? t('Недорогий старт') : t('Альтернатива')}
           </div>
           <h3 className="text-xl font-semibold">{t(tel.name)}</h3>
           <p className="mt-1 text-sm text-slate-400">{t(tel.summary)}</p>

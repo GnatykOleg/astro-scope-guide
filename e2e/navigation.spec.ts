@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { tab } from './helpers'
 
 test('home: title, four cards in header order, logo link', async ({ page }) => {
