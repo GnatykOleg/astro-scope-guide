@@ -117,3 +117,20 @@ test('result cards warn that the simulator is approximate', async ({ page }) => 
   const cards = page.locator('article')
   for (let i = 0; i < (await cards.count()); i++) await expect(cards.nth(i)).toContainText('орієнтовну картинку')
 })
+
+test('gallery thumbnails are small files, the main photo is the full image', async ({ page }) => {
+  await answerQuiz(page)
+  const gallery = page.locator('article').first().getByRole('group', { name: 'Інші фото цього типу' })
+  const thumbs = gallery.locator('img')
+  const n = await thumbs.count()
+  expect(n).toBeGreaterThan(1)
+  for (let i = 0; i < n; i++) {
+    await thumbs.nth(i).scrollIntoViewIfNeeded()
+    await expect(thumbs.nth(i)).toHaveJSProperty('complete', true)
+    expect(await thumbs.nth(i).getAttribute('src')).toContain('/telescopes/thumbs/')
+    expect(await thumbs.nth(i).evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeLessThanOrEqual(96)
+  }
+  const main = page.locator('article').first().locator('figure > img').first()
+  expect(await main.getAttribute('src')).not.toContain('/thumbs/')
+  expect(await main.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(300)
+})

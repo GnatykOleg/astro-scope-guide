@@ -1,8 +1,14 @@
-import { EN } from './en'
-
 export type Lang = 'uk' | 'en'
 
 let current: Lang = 'uk'
+/** English dictionary; loaded on demand so Ukrainian users do not download it. */
+let english: Record<string, string> | null = null
+
+export const setEnglish = (dict: Record<string, string>) => {
+  english = dict
+}
+
+export const hasEnglish = () => english !== null
 
 export const setCurrentLang = (lang: Lang) => {
   current = lang
@@ -15,7 +21,7 @@ export const currentLang = () => current
  * to itself; `{name}` placeholders are filled from vars.
  */
 export function tr(uk: string, vars?: Record<string, string | number>): string {
-  const text = current === 'en' ? (EN[uk] ?? uk) : uk
+  const text = current === 'en' ? (english?.[uk] ?? uk) : uk
   return vars ? text.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`)) : text
 }
 
