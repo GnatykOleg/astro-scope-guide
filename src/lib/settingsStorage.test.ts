@@ -6,7 +6,7 @@ const parse = (q: string) => new URLSearchParams(q)
 
 describe('settings URL encoding', () => {
   it('round-trips settings', () => {
-    const s = { aperture: 200, focalLength: 1200, eyepiece: 10, bortle: 3, afov: 82, barlow: 2, seeing: 4, objectId: 'm31' as const }
+    const s = { aperture: 200, focalLength: 1200, eyepiece: 10, bortle: 3, afov: 82, barlow: 2, seeing: 4, moonAge: 5, darkAdapted: false, objectId: 'm31' as const }
     expect(decodeSettings(parse(encodeSettings(s)))).toEqual(s)
   })
 
@@ -23,6 +23,11 @@ describe('settings URL encoding', () => {
   it('snaps eyepiece field to a known design and rejects odd Barlow values', () => {
     const s = decodeSettings(parse('af=70&bl=7&se=99'))
     expect(s).toMatchObject({ afov: 68, barlow: 1, seeing: 5 })
+  })
+
+  it('clamps the Moon age and reads the dark adaptation flag', () => {
+    expect(decodeSettings(parse('mp=99&da=0'))).toMatchObject({ moonAge: 29, darkAdapted: false })
+    expect(decodeSettings(parse('da=maybe')).darkAdapted).toBe(true)
   })
 
   it('detects settings params', () => {

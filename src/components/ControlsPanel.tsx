@@ -14,7 +14,8 @@ import {
   exitPupil,
   focalRatio,
   LIMITS,
-  limitingMagnitude,
+  effectiveLimit,
+  moonPhaseName,
   magnification,
   maxUsefulMagnification,
   trueFov,
@@ -264,6 +265,18 @@ export function ControlsPanel({ settings, onChange }: Props) {
         <p className="mt-1.5 text-xs text-slate-400">{getSkyObject(settings.objectId).note}</p>
       </div>
 
+      {settings.objectId === 'moon' && (
+        <Slider
+          label="Фаза Місяця"
+          term="moonPhase"
+          value={settings.moonAge}
+          unit="доба"
+          {...LIMITS.moonAge}
+          hint={moonPhaseName(settings.moonAge)}
+          onChange={set('moonAge')}
+        />
+      )}
+
       <Slider label="Апертура телескопа" term="aperture" value={settings.aperture} unit="мм" {...LIMITS.aperture} onChange={set('aperture')} />
       <Slider label="Фокус телескопа" term="focalLength" value={settings.focalLength} unit="мм" {...LIMITS.focalLength} onChange={set('focalLength')} />
       <Slider label="Фокус окуляра" term="eyepiece" value={settings.eyepiece} unit="мм" {...LIMITS.eyepiece} onChange={set('eyepiece')} />
@@ -310,6 +323,21 @@ export function ControlsPanel({ settings, onChange }: Props) {
         onChange={set('seeing')}
       />
 
+      <div className="flex items-center justify-between gap-2 text-sm text-slate-300">
+        <span className="flex items-center gap-1.5">
+          Око адаптоване до темряви
+          <InfoTip term="adaptation" />
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          aria-label="Око адаптоване до темряви"
+          checked={settings.darkAdapted}
+          onChange={(e) => onChange({ ...settings, darkAdapted: e.target.checked })}
+          className="size-4 accent-indigo-500"
+        />
+      </div>
+
       <div>
         <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-400">Розрахунок</h3>
         <div className="grid grid-cols-3 gap-2 lg:grid-cols-2 xl:grid-cols-3">
@@ -317,7 +345,7 @@ export function ControlsPanel({ settings, onChange }: Props) {
           <Stat term="magnification" label="Збільшення" value={`${mag.toFixed(0)}×`} />
           <Stat term="trueFov" label="Справжнє поле" value={`${trueFov(settings).toFixed(2)}°`} />
           <Stat term="exitPupil" label="Вихідна зіниця" value={`${exitPupil(settings).toFixed(1)} мм`} />
-          <Stat term="limitingMag" label="Гранична величина" value={`${limitingMagnitude(settings.aperture, settings.bortle).toFixed(1)} m`} />
+          <Stat term="limitingMag" label="Гранична величина" value={`${effectiveLimit(settings).toFixed(1)} m`} />
           <Stat term="dawes" label="Межа Доуза" value={`${dawesLimit(settings.aperture).toFixed(2)}″`} />
           <Stat term="maxUseful" label="Макс. корисне" value={`${maxUsefulMagnification(settings.aperture)}×`} />
         </div>

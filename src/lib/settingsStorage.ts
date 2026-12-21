@@ -5,9 +5,10 @@ import { BARLOW_OPTIONS, DEFAULT_SETTINGS, LIMITS, snapAfov, type SimulatorSetti
 type NumericKey = keyof typeof LIMITS
 
 /** Short URL parameter names of the numeric settings. */
-const PARAMS: Record<NumericKey, string> = { aperture: 'ap', focalLength: 'fl', eyepiece: 'ep', bortle: 'b', seeing: 'se' }
+const PARAMS: Record<NumericKey, string> = { aperture: 'ap', focalLength: 'fl', eyepiece: 'ep', bortle: 'b', seeing: 'se', moonAge: 'mp' }
 const AFOV_PARAM = 'af'
 const BARLOW_PARAM = 'bl'
+const ADAPT_PARAM = 'da'
 const OBJECT_PARAM = 'o'
 
 const SETTINGS_KEY = 'asg.settings.v1'
@@ -25,12 +26,13 @@ export const encodeSettings = (s: SimulatorSettings): string => {
   for (const key of Object.keys(PARAMS) as NumericKey[]) params.set(PARAMS[key], String(s[key]))
   params.set(AFOV_PARAM, String(s.afov))
   params.set(BARLOW_PARAM, String(s.barlow))
+  params.set(ADAPT_PARAM, s.darkAdapted === false ? '0' : '1')
   params.set(OBJECT_PARAM, s.objectId)
   return params.toString()
 }
 
 export const hasSettingsParams = (params: URLSearchParams) =>
-  [...Object.values(PARAMS), AFOV_PARAM, BARLOW_PARAM, OBJECT_PARAM].some((p) => params.has(p))
+  [...Object.values(PARAMS), AFOV_PARAM, BARLOW_PARAM, ADAPT_PARAM, OBJECT_PARAM].some((p) => params.has(p))
 
 /** Reads settings from URL parameters; missing or invalid values fall back to base. */
 export function decodeSettings(params: URLSearchParams, base: SimulatorSettings = DEFAULT_SETTINGS): SimulatorSettings {
@@ -44,6 +46,8 @@ export function decodeSettings(params: URLSearchParams, base: SimulatorSettings 
   if (params.get(AFOV_PARAM) && Number.isFinite(afov)) next.afov = snapAfov(afov)
   const barlow = Number(params.get(BARLOW_PARAM))
   if ((BARLOW_OPTIONS as readonly number[]).includes(barlow)) next.barlow = barlow
+  const adapt = params.get(ADAPT_PARAM)
+  if (adapt === '0' || adapt === '1') next.darkAdapted = adapt === '1'
   const object = params.get(OBJECT_PARAM)
   if (object && SKY_OBJECTS.some((o) => o.id === object)) next.objectId = object as SkyObjectId
   return next
