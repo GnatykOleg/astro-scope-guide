@@ -4,9 +4,26 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#020617" />
     <title>astro-scope-guide</title>
+    <meta name="description" content="Підбір першого телескопа та симулятор окуляра: побачте Місяць, планети й туманності так, як їх покаже ваш телескоп." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:title" content="astro-scope-guide" />
+    <meta property="og:description" content="Підбір першого телескопа та симулятор окуляра: побачте небо так, як його покаже ваш телескоп." />
+    <!-- social crawlers need an absolute URL, so this points at the GitHub Pages deployment -->
+    <meta property="og:image" content="https://gnatykoleg.github.io/astro-scope-guide/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <!-- night mode: keeps only the red channel (luminance), which does not spoil dark adaptation -->
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
+      <filter id="night-red" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="0.4 0.5 0.1 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
+      </filter>
+    </svg>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

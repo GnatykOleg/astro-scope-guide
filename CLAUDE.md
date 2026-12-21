@@ -39,6 +39,9 @@ Vite 8, React 19, TypeScript, Tailwind CSS v4 (плагін `@tailwindcss/vite`,
 - `src/components/TonightPage.tsx`, `src/lib/tonight.ts` — «Що видно сьогодні»: висота об’єктів увечері для міста й дати (astronomy-engine, ніч = Сонце нижче −6°), заважаючий Місяць
 - `src/data/cities.ts` — міста з координатами, часовим поясом і орієнтовним Бортлом центру (також для вибору Бортла в симуляторі)
 - `src/components/LearnPage.tsx` — «Довідник»: `StartGuide` (з чого почати), `FirstNightChecklist` (галочки в `localStorage`), `CollimationGuide` зі схемами `CollimationDiagram` (SVG), `GlossaryList` (усі терміни з `glossary.ts` із пошуком)
+- `src/components/SourcesList.tsx` — «Джерела й ліцензії» (авторство всіх знімків із даних, бібліотеки, примітки про точність)
+- Нічний режим: клас `night` на `<html>` + SVG-фільтр `#night-red` в `index.html` (лише червоний канал); гаряча клавіша `N`. Гарячі клавіші симулятора (`+`/`-`, `[`/`]`) — в `App.tsx`
+- `public/og.png` — превʼю для соцмереж (1200×630, Юпітер NASA — суспільне надбання); абсолютний URL у `og:image` веде на GitHub Pages
 - `src/lib/math.ts` — спільний `clamp`
 - `src/index.css` — підключення Tailwind і базова темна тема
 

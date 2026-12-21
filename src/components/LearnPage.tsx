@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CollimationGuide } from './CollimationGuide'
 import { FirstNightChecklist } from './FirstNightChecklist'
 import { GlossaryList } from './GlossaryList'
+import { SourcesList } from './SourcesList'
 import { StartGuide } from './StartGuide'
 
 const SECTIONS = [
@@ -9,6 +10,7 @@ const SECTIONS = [
   { id: 'checklist', label: 'Перша ніч' },
   { id: 'collimation', label: 'Юстування' },
   { id: 'glossary', label: 'Словник' },
+  { id: 'sources', label: 'Джерела й ліцензії' },
 ] as const
 
 type SectionId = (typeof SECTIONS)[number]['id']
@@ -46,6 +48,7 @@ export function LearnPage({ onOpen }: Props) {
       {section === 'checklist' && <FirstNightChecklist />}
       {section === 'collimation' && <CollimationGuide />}
       {section === 'glossary' && <GlossaryList />}
+      {section === 'sources' && <SourcesList />}
     </div>
   )
 }

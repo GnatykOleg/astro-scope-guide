@@ -82,8 +82,6 @@ test('over-magnification warning', async ({ page }) => {
 
 test('info tip opens, explains the term and closes on Esc', async ({ page }) => {
   const trigger = page.getByRole('button', { name: 'Що таке: Шкала Бортла' })
-  // focusing an off-screen icon scrolls the panel, and scrolling closes the tip
-  await trigger.scrollIntoViewIfNeeded()
   await trigger.focus()
   const tip = page.getByRole('tooltip')
   await expect(tip).toContainText('світлового забруднення')
