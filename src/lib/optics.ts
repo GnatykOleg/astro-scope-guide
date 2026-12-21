@@ -1,3 +1,5 @@
+import type { SkyObjectId } from '../data/skyObjects'
+
 export interface SimulatorSettings {
   /** Апертура телескопа, мм */
   aperture: number
@@ -7,6 +9,8 @@ export interface SimulatorSettings {
   eyepiece: number
   /** Клас неба за шкалою Бортла (1–9) */
   bortle: number
+  /** Об’єкт спостереження */
+  objectId: SkyObjectId
 }
 
 export type TelescopePreset = Pick<SimulatorSettings, 'aperture' | 'focalLength' | 'bortle'>
@@ -16,6 +20,7 @@ export const DEFAULT_SETTINGS: SimulatorSettings = {
   focalLength: 650,
   eyepiece: 25,
   bortle: 5,
+  objectId: 'starfield',
 }
 
 /** Орієнтовна гранична зоряна величина неозброєного ока для кожного класу Бортла. */

@@ -1,0 +1,72 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import { Info } from 'lucide-react'
+import { GLOSSARY, type GlossaryKey } from '../data/glossary'
+
+const WIDTH = 272
+
+/** Значок «i» з поясненням терміна. Працює на наведення, фокус і дотик; Esc закриває. */
+export function InfoTip({ term }: { term: GlossaryKey }) {
+  const { title, text } = GLOSSARY[term]
+  const id = useId()
+  const ref = useRef<HTMLButtonElement>(null)
+  const [pos, setPos] = useState<{ top?: number; bottom?: number; left: number } | null>(null)
+
+  const open = () => {
+    const r = ref.current?.getBoundingClientRect()
+    if (!r) return
+    const left = Math.min(Math.max(8, r.left - 8), window.innerWidth - WIDTH - 8)
+    // якщо знизу бракує місця — показуємо підказку над значком
+    const above = r.bottom + 190 > window.innerHeight
+    setPos(above ? { bottom: window.innerHeight - r.top + 8, left } : { top: r.bottom + 8, left })
+  }
+  const close = () => setPos(null)
+
+  useEffect(() => {
+    if (!pos) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) close()
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', onDown)
+    window.addEventListener('scroll', close, true)
+    window.addEventListener('resize', close)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('resize', close)
+    }
+  }, [pos])
+
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        aria-label={`Що таке: ${title}`}
+        aria-describedby={pos ? id : undefined}
+        aria-expanded={pos !== null}
+        onClick={() => (pos ? close() : open())}
+        onMouseEnter={open}
+        onMouseLeave={close}
+        onFocus={open}
+        onBlur={close}
+        className="inline-flex size-4 shrink-0 items-center justify-center rounded-full align-middle text-slate-500 transition hover:text-indigo-300 focus-visible:text-indigo-300 focus-visible:outline-2 focus-visible:outline-indigo-300"
+      >
+        <Info className="size-3.5" />
+      </button>
+      {pos && (
+        <div
+          id={id}
+          role="tooltip"
+          style={{ top: pos.top, bottom: pos.bottom, left: pos.left, width: WIDTH }}
+          className="pointer-events-none fixed z-50 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-slate-300 shadow-xl"
+        >
+          <div className="mb-1 text-sm font-medium text-slate-100">{title}</div>
+          {text}
+        </div>
+      )}
+    </>
+  )
+}
