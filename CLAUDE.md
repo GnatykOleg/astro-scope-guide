@@ -7,6 +7,7 @@ astro-scope-guide — астрономічний застосунок (симу�
 - `npm run dev` — сервер розробки (Vite)
 - `npm run build` — `tsc -b && vite build` (перевірка типів + збірка)
 - `npm run lint` — oxlint
+- `npm run test:e2e` — Playwright (збірка + preview, системний Chrome; десктопний і мобільний профілі, перевірка доступності через axe); `npm run test:e2e:ui` — інтерактивний режим, `npm run test:e2e:report` — HTML-звіт
 
 Перед комітом запускайте `npm run build` і `npm run lint`.
 
@@ -29,6 +30,8 @@ Vite 8, React 19, TypeScript, Tailwind CSS v4 (плагін `@tailwindcss/vite`,
 - `src/data/prices.ts` — орієнтовні ціни в $ і рік `PRICES_AS_OF`; лише для показу, у підборі не враховуються; оновлювати числа разом з роком
 - `src/lib/recommend.ts` — рушій підбору (3 питання: місце, ціль, складність — зважені бали; бюджет не враховується)
 - `src/lib/optics.ts` — тип `SimulatorSettings`, формули оптики, шкала Бортла
+- `e2e/` — тести Playwright (`helpers.ts` з `trackErrors`, `answerQuiz`); `playwright.config.ts` у корені
+- `src/lib/math.ts` — спільний `clamp`
 - `src/index.css` — підключення Tailwind і базова темна тема
 
 ## Конвенції
@@ -36,6 +39,8 @@ Vite 8, React 19, TypeScript, Tailwind CSS v4 (плагін `@tailwindcss/vite`,
 - Весь текст в UI — українською.
 - Темна тема за замовчуванням (палітра `slate`, акцент `indigo`).
 - Стилі лише через утиліти Tailwind; окремих CSS-файлів для компонентів немає.
+- Коментарі в коді — лише англійською і лише там, де пояснюють неочевидне «чому»; не переказувати очевидне.
+- Назви тестів — англійською; селектори використовують український текст інтерфейсу.
 - Компоненти — функціональні, по одному в файлі, іменовані експорти (крім `App`).
 
 ## Git-процес
