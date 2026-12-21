@@ -1,10 +1,10 @@
 import { useState, type ComponentType } from 'react'
 import {
+  ArrowLeft,
   ArrowRight,
   Building2,
   Car,
   Check,
-  ChevronLeft,
   House,
   ExternalLink,
   Moon,
@@ -17,7 +17,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { PRICES, PRICES_AS_OF } from '../data/prices'
-import { DESIGN_LABELS } from '../data/telescopes'
+import { DESIGN_LABELS, type Telescope } from '../data/telescopes'
 import { TelescopeIllustration } from './TelescopeIllustration'
 import { focalRatio, type TelescopePreset } from '../lib/optics'
 import { recommend, type Answers, type Recommendation } from '../lib/recommend'
@@ -86,7 +86,7 @@ function ResultCard({
 }: {
   rec: Recommendation
   best: boolean
-  onApply: (preset: TelescopePreset) => void
+  onApply: (preset: TelescopePreset, telescope: Telescope) => void
 }) {
   const t = rec.telescope
   return (
@@ -167,7 +167,7 @@ function ResultCard({
 
       <button
         type="button"
-        onClick={() => onApply(rec.preset)}
+        onClick={() => onApply(rec.preset, t)}
         className="mt-5 inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
       >
         Перевірити в симуляторі
@@ -186,7 +186,11 @@ function ResultCard({
   )
 }
 
-export function TelescopeRecommender({ onApply }: { onApply: (preset: TelescopePreset) => void }) {
+export function TelescopeRecommender({
+  onApply,
+}: {
+  onApply: (preset: TelescopePreset, telescope: Telescope) => void
+}) {
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Draft>({})
 
@@ -239,9 +243,9 @@ export function TelescopeRecommender({ onApply }: { onApply: (preset: TelescopeP
             <button
               type="button"
               onClick={() => setStep((s) => s - 1)}
-              className="mt-5 inline-flex items-center gap-1 text-sm text-slate-400 hover:text-slate-200"
+              className="mt-5 inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3.5 py-2 text-sm text-slate-300 transition hover:border-indigo-400 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-indigo-300"
             >
-              <ChevronLeft className="size-4" />
+              <ArrowLeft className="size-4" />
               Назад
             </button>
           )}
@@ -254,14 +258,24 @@ export function TelescopeRecommender({ onApply }: { onApply: (preset: TelescopeP
             <h2 className="text-2xl font-semibold tracking-tight">
               {results.length > 1 ? 'Рекомендовані телескопи' : 'Рекомендований телескоп'}
             </h2>
-            <button
-              type="button"
-              onClick={reset}
-              className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-200"
-            >
-              <RotateCcw className="size-4" />
-              Пройти знову
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setStep(QUESTIONS.length - 1)}
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3.5 py-2 text-sm text-slate-300 transition hover:border-indigo-400 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-indigo-300"
+              >
+                <ArrowLeft className="size-4" />
+                Змінити відповіді
+              </button>
+              <button
+                type="button"
+                onClick={reset}
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-slate-400 hover:text-slate-200"
+              >
+                <RotateCcw className="size-4" />
+                Почати спочатку
+              </button>
+            </div>
           </div>
           {results.map((r, i) => (
             <ResultCard key={r.telescope.id} rec={r} best={i === 0} onApply={onApply} />
