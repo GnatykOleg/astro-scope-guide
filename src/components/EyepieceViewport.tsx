@@ -8,11 +8,11 @@ const pct = (v: number) => (v >= 0.1 ? `${Math.round(v * 100)}%` : `${(v * 100).
 export function EyepieceViewport({ settings }: { settings: SimulatorSettings }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [px, setPx] = useState(0)
-  // лічильник завантажених знімків: після кожного перемальовуємо поле
+  // counts loaded photos; each load triggers a redraw
   const [loaded, setLoaded] = useState(0)
   const [images] = useState<SkyImages>(() => loadSkyImages(() => setLoaded((n) => n + 1)))
 
-  // розмір canvas у фізичних пікселях стежить за CSS-розміром
+  // keep the canvas pixel size in sync with its CSS size
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return

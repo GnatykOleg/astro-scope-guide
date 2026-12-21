@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
-// На GitHub Pages сайт відкривається за /<назва репозиторію>/, тому в CI потрібен base
+// GitHub Pages serves the site under /<repo-name>/, so CI needs a base path
 export default defineConfig({
   base: process.env.GITHUB_ACTIONS ? '/astro-scope-guide/' : '/',
   plugins: [react(), tailwindcss()],

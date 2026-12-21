@@ -12,7 +12,6 @@ export interface Answers {
 
 export interface Recommendation {
   telescope: Telescope
-  /** Відсоток відповідності відповідям, 0–100 */
   match: number
   reasons: string[]
   preset: TelescopePreset

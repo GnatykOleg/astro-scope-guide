@@ -13,6 +13,7 @@ import {
   trueFov,
   type SimulatorSettings,
 } from '../lib/optics'
+import { clamp } from '../lib/math'
 
 interface Props {
   settings: SimulatorSettings
@@ -26,13 +27,11 @@ interface SliderProps {
   unit?: string
   min: number
   max: number
-  /** Крок для стрілок і ползунка */
+  /** Step of the arrow buttons (the slider itself moves by 1) */
   step?: number
   hint?: string
   onChange: (value: number) => void
 }
-
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
 function NumberInput({
   id,
@@ -47,7 +46,7 @@ function NumberInput({
   max: number
   onCommit: (value: number) => void
 }) {
-  // поки користувач друкує, тримаємо чернетку; у межі повертаємо лише при підтвердженні
+  // keep a draft while typing; clamp to the allowed range only on commit
   const [draft, setDraft] = useState<string | null>(null)
 
   const commit = () => {
@@ -75,7 +74,7 @@ function NumberInput({
 
 function Slider({ label, term, value, unit, min, max, step = 1, hint, onChange }: SliderProps) {
   const id = useId()
-  // стрілки зсувають на кратне кроку значення
+  // arrows snap to the next multiple of the step
   const nudge = (dir: 1 | -1) => onChange(clamp(Math.round(value / step) * step + dir * step, min, max))
   const arrow =
     'inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-slate-700 text-slate-300 transition hover:border-indigo-400 hover:text-indigo-200 disabled:opacity-30 disabled:hover:border-slate-700 disabled:hover:text-slate-300 focus-visible:outline-2 focus-visible:outline-indigo-300'

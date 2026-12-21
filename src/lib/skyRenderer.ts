@@ -6,8 +6,9 @@ import {
   trueFov,
   type SimulatorSettings,
 } from './optics'
+import { clamp } from './math'
 
-/** Детермінований генератор, щоб небо не «бігало» між перемальовками. */
+/** Seeded PRNG so the sky stays stable between redraws. */
 function mulberry32(seed: number) {
   return () => {
     seed |= 0
@@ -18,14 +19,11 @@ function mulberry32(seed: number) {
   }
 }
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
-/* ---------- Зоряне поле ---------- */
-
-/** Діаметр вибірки неба, градуси. Має перекривати найбільше справжнє поле (~7°). */
+/** Diameter of the sampled sky patch, degrees; must exceed the largest true field (~7°). */
 const FIELD_DEG = 8
 const STAR_MAG_MAX = 12
-/** Кумулятивна густота: N(<m) ≈ 0,12 · 10^(0,48 · (m − 6)) зір на кв. градус. */
+/** Cumulative density: N(<m) ≈ 0.12 · 10^(0.48 · (m − 6)) stars per square degree. */
 const STAR_SLOPE = 0.48
 
 interface Star {
@@ -77,9 +75,8 @@ function drawStars(ctx: CanvasRenderingContext2D, px: number, fov: number, limit
   ctx.globalAlpha = 1
 }
 
-/* ---------- Deep Sky ---------- */
 
-/** Межа поверхневої яскравості для протяжних об’єктів залежно від класу Бортла. */
+/** Surface-brightness limit for extended objects by Bortle class. */
 const SKY_SB_LIMIT = [14.5, 14, 13.4, 12.8, 12.2, 11.6, 10.9, 10.2, 9.5]
 
 function visibility(surfaceBrightness: number, bortle: number, aperture: number) {
@@ -104,7 +101,7 @@ function drawM13(
   ctx.fillStyle = g
   ctx.fillRect(cx - Rc, cy - Rc, Rc * 2, Rc * 2)
 
-  // чим більша апертура, тим більше окремих зір розділяється
+  // larger apertures resolve more individual stars
   const n = Math.round(320 * clamp((aperture - 60) / 160, 0.05, 1))
   const rand = mulberry32(13)
   ctx.fillStyle = '#fff'
@@ -119,11 +116,10 @@ function drawM13(
   ctx.globalAlpha = 1
 }
 
-/* ---------- Реальні знімки ---------- */
 
 export type SkyImages = Partial<Record<SkyObjectId, HTMLImageElement>>
 
-/** Завантажує знімки об’єктів; після кожного викликає onLoad, щоб перемалювати поле. */
+/** Loads the object photos and calls onLoad after each one so the field can be redrawn. */
 export function loadSkyImages(onLoad: () => void): SkyImages {
   const images: SkyImages = {}
   for (const o of SKY_OBJECTS) {
@@ -138,7 +134,7 @@ export function loadSkyImages(onLoad: () => void): SkyImages {
 
 const featherCache = new WeakMap<HTMLImageElement, HTMLCanvasElement>()
 
-/** Копія знімка з плавно прозорими краями, щоб прямокутна вирізка не проступала на небі. */
+/** Copy of the photo with soft transparent edges so rectangular crops do not show on the sky. */
 function feathered(img: HTMLImageElement): HTMLCanvasElement {
   const cached = featherCache.get(img)
   if (cached) return cached
@@ -163,15 +159,15 @@ function feathered(img: HTMLImageElement): HTMLCanvasElement {
 
 interface PhotoOptions {
   alpha: number
-  /** CSS-фільтр, напр. знебарвлення: око бачить блідіше за камеру */
+  /** CSS filter that mutes the photo; the eye sees paler colors than a camera */
   look: string
-  /** Плавно гасити краї знімка (для вирізок, у яких фон не чорний) */
+  /** Fade the edges (for crops whose background is not black) */
   feather?: boolean
-  /** Розмиття від дифракції та надмірного збільшення, у пікселях canvas */
+  /** Blur from diffraction and over-magnification, canvas pixels */
   blurPx: number
 }
 
-/** Малює знімок у масштабі його кутової ширини; чорний фон не заважає завдяки режиму screen. */
+/** Draws a photo at the scale of its angular width; 'screen' blending hides the black background. */
 function drawPhoto(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement | undefined,
@@ -193,12 +189,11 @@ function drawPhoto(
   ctx.restore()
 }
 
-/* ---------- Публічне API ---------- */
 
 export interface SkyInfo {
-  /** Частка діаметра поля зору, яку займає об’єкт (0–1+), або null для зоряного поля */
+  /** Share of the field diameter the object spans (0-1+); null for the star field */
   fieldShare: number | null
-  /** Наскільки об’єкт помітний за поточних умов, 0–1 (лише Deep Sky) */
+  /** How visible the object is under current conditions, 0-1 (Deep Sky only) */
   visibility: number | null
 }
 
@@ -225,7 +220,7 @@ export function drawSky(ctx: CanvasRenderingContext2D, px: number, s: SimulatorS
   drawBackground(ctx, px, s.bortle)
   if (obj.id !== 'moon') drawStars(ctx, px, fov, limit)
 
-  // розмиття: дифракція (межа Доуса ≈ 116″/D) та надмірне збільшення
+  // blur: diffraction (Dawes limit ≈ 116″/D) plus over-magnification
   const arcsecPerPx = 60 / pxAm
   const diffraction = (116 / s.aperture / arcsecPerPx) * 0.5
   const over = magnification(s) / maxUsefulMagnification(s.aperture)
@@ -239,7 +234,7 @@ export function drawSky(ctx: CanvasRenderingContext2D, px: number, s: SimulatorS
       drawPhoto(ctx, images.moon, photo?.widthArcmin ?? 31, pxAm, c, { alpha: 1, look: 'grayscale(0.15)', blurPx })
       break
     case 'jupiter': {
-      // галілеєві супутники: Іо, Європа, Ганімед, Каллісто (кутові мінути від центру)
+      // Galilean moons: Io, Europa, Ganymede, Callisto (arcminutes from the center)
       ctx.fillStyle = '#fff'
       for (const off of [-2, 3.1, -5, 8.8]) {
         const x = c + off * pxAm

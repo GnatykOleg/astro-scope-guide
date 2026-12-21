@@ -6,13 +6,13 @@ interface Props {
   className?: string
 }
 
-/** Фото телескопа відповідної оптичної схеми. */
+/** Photo of a telescope with the given optical design. */
 export function TelescopeIllustration({ design, className }: Props) {
   const photo = TELESCOPE_PHOTOS[design]
   return <img src={photo.src} alt={`${DESIGN_LABELS[design]} — ${photo.alt}`} loading="lazy" className={className} />
 }
 
-/** Підпис з авторством, якого вимагають ліцензії CC. */
+/** Credit line required by the CC licenses. */
 export function PhotoCredit({ design }: { design: TelescopeDesign }) {
   const p = TELESCOPE_PHOTOS[design]
   return (

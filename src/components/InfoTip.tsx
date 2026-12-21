@@ -4,7 +4,7 @@ import { GLOSSARY, type GlossaryKey } from '../data/glossary'
 
 const WIDTH = 272
 
-/** Значок «i» з поясненням терміна. Працює на наведення, фокус і дотик; Esc закриває. */
+/** Info icon with a term explanation; opens on hover, focus or tap and closes on Esc. */
 export function InfoTip({ term }: { term: GlossaryKey }) {
   const { title, text } = GLOSSARY[term]
   const id = useId()
@@ -15,7 +15,7 @@ export function InfoTip({ term }: { term: GlossaryKey }) {
     const r = ref.current?.getBoundingClientRect()
     if (!r) return
     const left = Math.min(Math.max(8, r.left - 8), window.innerWidth - WIDTH - 8)
-    // якщо знизу бракує місця — показуємо підказку над значком
+    // flip above the icon when there is no room below
     const above = r.bottom + 190 > window.innerHeight
     setPos(above ? { bottom: window.innerHeight - r.top + 8, left } : { top: r.bottom + 8, left })
   }

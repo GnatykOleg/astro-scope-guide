@@ -10,13 +10,13 @@ import { DEFAULT_SETTINGS, type SimulatorSettings, type TelescopePreset } from '
 
 type Tab = 'home' | 'simulator' | 'recommender'
 
-// порядок збігається з карточками на головній: спершу підбір, потім симулятор
+// same order as the cards on the home page
 const TABS = [
   { id: 'recommender', label: 'Підбір телескопа', icon: Compass },
   { id: 'simulator', label: 'Симулятор окуляра', icon: Eye },
 ] as const
 
-/** Розділ зберігається в хеші адреси (#/simulator), тож працює і на GitHub Pages, і кнопка «Назад» браузера. */
+/** The active section lives in the URL hash, so deep links and browser Back work (also on GitHub Pages). */
 const tabFromHash = (): Tab => {
   const h = window.location.hash.replace(/^#\/?/, '')
   return h === 'simulator' || h === 'recommender' ? h : 'home'
@@ -26,7 +26,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>(tabFromHash)
   const [settings, setSettings] = useState<SimulatorSettings>(DEFAULT_SETTINGS)
 
-  /** Телескоп, параметри якого застосовано з підбору (для кнопки «назад до результатів»). */
+  /** Telescope applied from the recommender; drives the back-to-results banner. */
   const [applied, setApplied] = useState<TelescopeModel | null>(null)
 
   useEffect(() => {
