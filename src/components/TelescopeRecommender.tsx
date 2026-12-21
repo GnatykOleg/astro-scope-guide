@@ -11,14 +11,14 @@ import {
   RotateCcw,
   Sparkles,
   Telescope as TelescopeIcon,
-  Wallet,
   Wrench,
   X,
   Zap,
 } from 'lucide-react'
 import { PRICES, PRICES_AS_OF } from '../data/prices'
 import { DESIGN_LABELS, type Telescope } from '../data/telescopes'
-import { TelescopeIllustration } from './TelescopeIllustration'
+import { InfoTip } from './InfoTip'
+import { PhotoCredit, TelescopeIllustration } from './TelescopeIllustration'
 import { focalRatio, type TelescopePreset } from '../lib/optics'
 import { recommend, type Answers, type Recommendation } from '../lib/recommend'
 
@@ -35,16 +35,6 @@ interface Question {
 }
 
 const QUESTIONS: Question[] = [
-  {
-    key: 'budget',
-    title: 'Який у вас бюджет?',
-    options: [
-      { value: 'lt5k', label: 'До 5 000 ₴', icon: Wallet },
-      { value: '5-15k', label: '5 000 – 15 000 ₴', icon: Wallet },
-      { value: '15-35k', label: '15 000 – 35 000 ₴', icon: Wallet },
-      { value: 'gt35k', label: 'Понад 35 000 ₴', icon: Wallet },
-    ],
-  },
   {
     key: 'location',
     title: 'Де ви збираєтесь спостерігати?',
@@ -76,7 +66,7 @@ const QUESTIONS: Question[] = [
 type Draft = Partial<{ [K in keyof Answers]: Answers[K] }>
 
 function Chip({ children }: { children: React.ReactNode }) {
-  return <span className="rounded-md bg-slate-800 px-2 py-1 font-mono text-xs text-slate-300">{children}</span>
+  return <span className="inline-flex items-center gap-1 rounded-md bg-slate-800 px-2 py-1 font-mono text-xs text-slate-300">{children}</span>
 }
 
 function ResultCard({
@@ -94,8 +84,10 @@ function ResultCard({
       className={`rounded-xl border p-6 ${best ? 'border-indigo-500/50 bg-slate-900/80' : 'border-slate-800 bg-slate-900/50'}`}
     >
       <figure className="mb-5 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-        <TelescopeIllustration design={t.design} className="mx-auto h-60 w-full max-w-md" />
-        <figcaption className="mt-1 text-center text-xs text-slate-500">{DESIGN_LABELS[t.design]}</figcaption>
+        <TelescopeIllustration design={t.design} className="mx-auto h-64 w-full rounded-md object-contain" />
+        <figcaption className="mt-2 text-center text-xs text-slate-500">
+          {DESIGN_LABELS[t.design]} · <PhotoCredit design={t.design} />
+        </figcaption>
       </figure>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -108,19 +100,28 @@ function ResultCard({
         </div>
         <div className="text-right">
           <div className="text-2xl font-semibold text-indigo-300">{rec.match}%</div>
-          <div className="text-xs text-slate-500">відповідність</div>
+          <div className="flex items-center justify-end gap-1 text-xs text-slate-500">
+            відповідність
+            <InfoTip term="match" />
+          </div>
         </div>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <Chip>Апертура {t.aperture} мм</Chip>
-        <Chip>Фокус {t.focalLength} мм</Chip>
-        <Chip>f/{focalRatio(t).toFixed(1)}</Chip>
+        <Chip>
+          Апертура {t.aperture} мм <InfoTip term="aperture" />
+        </Chip>
+        <Chip>
+          Фокус {t.focalLength} мм <InfoTip term="focalLength" />
+        </Chip>
+        <Chip>
+          f/{focalRatio(t).toFixed(1)} <InfoTip term="fRatio" />
+        </Chip>
         <Chip>{t.type}</Chip>
       </div>
       <p className="mt-2 text-sm text-slate-400">
-        Орієнтовна ціна: {PRICES[t.id].from.toLocaleString('uk-UA')} – {PRICES[t.id].to.toLocaleString('uk-UA')} ₴
-        <span className="text-slate-500"> (станом на {PRICES_AS_OF}, актуальну перевіряйте в магазинах)</span>
+        Орієнтовна ціна: ≈ ${PRICES[t.id].from.toLocaleString('uk-UA')} – ${PRICES[t.id].to.toLocaleString('uk-UA')}
+        <span className="text-slate-500"> ({PRICES_AS_OF}; залежить від комплектації та магазину)</span>
       </p>
 
       <h4 className="mb-2 mt-5 text-sm font-medium text-slate-300">Чому він вам підходить</h4>
@@ -159,8 +160,8 @@ function ResultCard({
       </div>
 
       <div className="mt-5 rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-300">
-        <div className="mb-1 font-medium text-slate-200">
-          Небо за шкалою Бортла: {rec.preset.bortle} · гранична величина в цей телескоп ≈ {rec.limitingMag.toFixed(1)} m
+        <div className="mb-1 flex flex-wrap items-center gap-x-1 font-medium text-slate-200">
+          Небо за шкалою Бортла: {rec.preset.bortle} <InfoTip term="bortle" /> · гранична величина в цей телескоп ≈ {rec.limitingMag.toFixed(1)} m <InfoTip term="limitingMag" />
         </div>
         {rec.bortleHint}
       </div>
