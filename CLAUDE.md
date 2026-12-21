@@ -16,9 +16,13 @@ Vite 8, React 19, TypeScript, Tailwind CSS v4 (плагін `@tailwindcss/vite`,
 
 ## Структура
 
-- `src/App.tsx` — шапка та робоча область у дві колонки (панель зліва, вʼюпорт справа)
-- `src/components/ControlsPanel.tsx` — панель параметрів
-- `src/components/EyepieceViewport.tsx` — кругле поле зору окуляра
+- `src/App.tsx` — шапка з вкладками («Симулятор окуляра» / «Підбір телескопа») і спільний стан симулятора
+- `src/components/ControlsPanel.tsx` — слайдери апертури, фокусу, окуляра, шкали Бортла та розрахункові величини
+- `src/components/EyepieceViewport.tsx` — кругле поле зору (SVG): зорі залежать від граничної величини
+- `src/components/TelescopeRecommender.tsx` — майстер із 4 питань і картки рекомендацій
+- `src/data/telescopes.ts` — каталог телескопів (оптичні характеристики, оцінки, плюси/мінуси)
+- `src/lib/recommend.ts` — рушій підбору (бюджет відсікає, решта — зважені бали)
+- `src/lib/optics.ts` — тип `SimulatorSettings`, формули оптики, шкала Бортла
 - `src/index.css` — підключення Tailwind і базова темна тема
 
 ## Конвенції

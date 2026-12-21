@@ -1,0 +1,252 @@
+import { useState, type ComponentType } from 'react'
+import {
+  ArrowRight,
+  Building2,
+  Car,
+  Check,
+  ChevronLeft,
+  House,
+  Moon,
+  RotateCcw,
+  Sparkles,
+  Telescope as TelescopeIcon,
+  Wallet,
+  Wrench,
+  X,
+  Zap,
+} from 'lucide-react'
+import { focalRatio, type TelescopePreset } from '../lib/optics'
+import { recommend, type Answers, type Recommendation } from '../lib/recommend'
+
+interface Option<V extends string> {
+  value: V
+  label: string
+  icon: ComponentType<{ className?: string }>
+}
+
+interface Question {
+  key: keyof Answers
+  title: string
+  options: Option<string>[]
+}
+
+const QUESTIONS: Question[] = [
+  {
+    key: 'budget',
+    title: 'Який у вас бюджет?',
+    options: [
+      { value: 'lt5k', label: 'До 5 000 ₴', icon: Wallet },
+      { value: '5-15k', label: '5 000 – 15 000 ₴', icon: Wallet },
+      { value: '15-35k', label: '15 000 – 35 000 ₴', icon: Wallet },
+      { value: 'gt35k', label: 'Понад 35 000 ₴', icon: Wallet },
+    ],
+  },
+  {
+    key: 'location',
+    title: 'Де ви збираєтесь спостерігати?',
+    options: [
+      { value: 'balcony', label: 'Міський балкон (мало місця, засвітка)', icon: Building2 },
+      { value: 'yard', label: 'Приватний двір / дача', icon: House },
+      { value: 'car', label: 'Виїзди за місто на авто', icon: Car },
+    ],
+  },
+  {
+    key: 'target',
+    title: 'Що хочете бачити в першу чергу?',
+    options: [
+      { value: 'moon', label: 'Місяць та планети', icon: Moon },
+      { value: 'deep', label: 'Галактики та туманності (Deep Sky)', icon: Sparkles },
+      { value: 'universal', label: 'Універсальний (всього потроху)', icon: TelescopeIcon },
+    ],
+  },
+  {
+    key: 'ease',
+    title: 'Наскільки складним може бути налаштування?',
+    options: [
+      { value: 'easy', label: 'Дістав і дивись (без юстування)', icon: Zap },
+      { value: 'tinker', label: 'Готовий налаштовувати заради потужної картинки', icon: Wrench },
+    ],
+  },
+]
+
+type Draft = Partial<{ [K in keyof Answers]: Answers[K] }>
+
+function Chip({ children }: { children: React.ReactNode }) {
+  return <span className="rounded-md bg-slate-800 px-2 py-1 font-mono text-xs text-slate-300">{children}</span>
+}
+
+function ResultCard({
+  rec,
+  best,
+  onApply,
+}: {
+  rec: Recommendation
+  best: boolean
+  onApply: (preset: TelescopePreset) => void
+}) {
+  const t = rec.telescope
+  return (
+    <article
+      className={`rounded-xl border p-6 ${best ? 'border-indigo-500/50 bg-slate-900/80' : 'border-slate-800 bg-slate-900/50'}`}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className={`mb-1 text-xs font-medium uppercase tracking-wider ${best ? 'text-indigo-300' : 'text-slate-500'}`}>
+            {best ? 'Найкращий вибір' : 'Альтернатива'}
+          </div>
+          <h3 className="text-xl font-semibold">{t.name}</h3>
+          <p className="mt-1 text-sm text-slate-400">{t.summary}</p>
+        </div>
+        <div className="text-right">
+          <div className="text-2xl font-semibold text-indigo-300">{rec.match}%</div>
+          <div className="text-xs text-slate-500">відповідність</div>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Chip>Апертура {t.aperture} мм</Chip>
+        <Chip>Фокус {t.focalLength} мм</Chip>
+        <Chip>f/{focalRatio(t).toFixed(1)}</Chip>
+        <Chip>{t.type}</Chip>
+      </div>
+
+      <h4 className="mb-2 mt-5 text-sm font-medium text-slate-300">Чому він вам підходить</h4>
+      <ul className="space-y-1.5 text-sm text-slate-300">
+        {rec.reasons.map((r) => (
+          <li key={r} className="flex gap-2">
+            <ArrowRight className="mt-0.5 size-4 shrink-0 text-indigo-400" />
+            <span>{r}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <div>
+          <h4 className="mb-2 text-sm font-medium text-emerald-400">Плюси</h4>
+          <ul className="space-y-1.5 text-sm text-slate-300">
+            {t.pros.map((p) => (
+              <li key={p} className="flex gap-2">
+                <Check className="mt-0.5 size-4 shrink-0 text-emerald-400" />
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h4 className="mb-2 text-sm font-medium text-amber-400">Мінуси</h4>
+          <ul className="space-y-1.5 text-sm text-slate-300">
+            {t.cons.map((c) => (
+              <li key={c} className="flex gap-2">
+                <X className="mt-0.5 size-4 shrink-0 text-amber-400" />
+                <span>{c}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="mt-5 rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-300">
+        <div className="mb-1 font-medium text-slate-200">
+          Небо за шкалою Бортла: {rec.preset.bortle} · гранична величина в цей телескоп ≈ {rec.limitingMag.toFixed(1)} m
+        </div>
+        {rec.bortleHint}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onApply(rec.preset)}
+        className="mt-5 inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
+      >
+        Перевірити в симуляторі
+        <ArrowRight className="size-4" />
+      </button>
+    </article>
+  )
+}
+
+export function TelescopeRecommender({ onApply }: { onApply: (preset: TelescopePreset) => void }) {
+  const [step, setStep] = useState(0)
+  const [answers, setAnswers] = useState<Draft>({})
+
+  const done = step >= QUESTIONS.length
+  const question = QUESTIONS[step]
+
+  const choose = (key: keyof Answers, value: string) => {
+    setAnswers((a) => ({ ...a, [key]: value }))
+    setStep((s) => s + 1)
+  }
+
+  const reset = () => {
+    setAnswers({})
+    setStep(0)
+  }
+
+  const results = done ? recommend(answers as Answers) : []
+
+  return (
+    <div className="mx-auto w-full max-w-3xl">
+      <div className="mb-6 flex gap-1.5" aria-hidden>
+        {QUESTIONS.map((q, i) => (
+          <div key={q.key} className={`h-1.5 flex-1 rounded-full ${i < step ? 'bg-indigo-500' : 'bg-slate-800'}`} />
+        ))}
+      </div>
+
+      {!done && question && (
+        <section>
+          <div className="mb-1 text-sm text-slate-500">
+            Питання {step + 1} з {QUESTIONS.length}
+          </div>
+          <h2 className="mb-5 text-2xl font-semibold tracking-tight">{question.title}</h2>
+          <div className="grid gap-3">
+            {question.options.map((o) => {
+              const selected = answers[question.key] === o.value
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  onClick={() => choose(question.key, o.value)}
+                  className={`flex items-center gap-3 rounded-xl border px-4 py-3.5 text-left transition hover:border-indigo-400 hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-300 ${selected ? 'border-indigo-500 bg-slate-900' : 'border-slate-800 bg-slate-900/50'}`}
+                >
+                  <o.icon className="size-5 shrink-0 text-indigo-400" />
+                  <span>{o.label}</span>
+                </button>
+              )
+            })}
+          </div>
+          {step > 0 && (
+            <button
+              type="button"
+              onClick={() => setStep((s) => s - 1)}
+              className="mt-5 inline-flex items-center gap-1 text-sm text-slate-400 hover:text-slate-200"
+            >
+              <ChevronLeft className="size-4" />
+              Назад
+            </button>
+          )}
+        </section>
+      )}
+
+      {done && (
+        <section className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-2xl font-semibold tracking-tight">
+              {results.length > 1 ? 'Рекомендовані телескопи' : 'Рекомендований телескоп'}
+            </h2>
+            <button
+              type="button"
+              onClick={reset}
+              className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-200"
+            >
+              <RotateCcw className="size-4" />
+              Пройти знову
+            </button>
+          </div>
+          {results.map((r, i) => (
+            <ResultCard key={r.telescope.id} rec={r} best={i === 0} onApply={onApply} />
+          ))}
+        </section>
+      )}
+    </div>
+  )
+}
+
