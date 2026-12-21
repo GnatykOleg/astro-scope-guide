@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { tab } from './helpers'
 
-test('home: title, three cards in header order, logo link', async ({ page }) => {
+test('home: title, four cards in header order, logo link', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle('astro-scope-guide')
   const tabs = await page.getByRole('tablist', { name: 'Розділи' }).getByRole('tab').allTextContents()
-  expect(tabs.map((t) => t.trim())).toEqual(['Підбір телескопа', 'Симулятор окуляра', 'Що видно сьогодні'])
+  expect(tabs.map((t) => t.trim())).toEqual(['Підбір телескопа', 'Симулятор окуляра', 'Що видно сьогодні', 'Довідник'])
   const cards = await page.locator('#panel-home h3').allTextContents()
-  expect(cards.slice(0, 3)).toEqual(tabs.map((t) => t.trim()))
+  expect(cards.slice(0, 4)).toEqual(tabs.map((t) => t.trim()))
   await expect(page.getByRole('link', { name: /на головну/ })).toHaveAttribute('href', '#/')
 })
 
