@@ -1,7 +1,7 @@
 /**
- * Орієнтовні ціни комплектів, $. Єдине місце, яке треба оновлювати.
- * Ціни залежать від бренда, комплектації, курсу та магазину, тому в інтерфейсі
- * вони завжди показуються з роком PRICES_AS_OF. Оновлюючи числа, змініть і рік.
+ * Approximate kit prices in USD; the single place to update.
+ * Prices depend on brand, bundle, exchange rate and shop, so the UI always shows
+ * them together with PRICES_AS_OF. When you change the numbers, change the year too.
  */
 export const PRICES_AS_OF = '2026 рік'
 

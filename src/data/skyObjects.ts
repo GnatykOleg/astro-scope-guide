@@ -5,12 +5,11 @@ export type SkyObjectId = 'starfield' | 'moon' | 'jupiter' | 'saturn' | 'm31' | 
 
 export interface SkyImage {
   src: string
-  /** Кутова ширина знімка, кутові мінути (задає масштаб у полі зору) */
+  /** Angular width of the photo, arcminutes (sets its scale in the field) */
   widthArcmin: number
   author: string
   license: string
   licenseUrl: string | null
-  /** Сторінка файлу на Wikimedia Commons */
   page: string
 }
 
@@ -18,14 +17,12 @@ export interface SkyObject {
   id: SkyObjectId
   name: string
   category: ObjectCategory
-  /** Кутовий розмір найбільшого виміру, кутові мінути */
+  /** Largest angular dimension, arcminutes */
   sizeArcmin: number
-  /** Інтегральна видима зоряна величина */
   magnitude: number
-  /** Середня поверхнева яскравість, m на кв. кутову мінуту (лише протяжні об’єкти) */
+  /** Mean surface brightness, mag per square arcminute (extended objects only) */
   surfaceBrightness?: number
   note: string
-  /** Реальний знімок; масштабується за кутовим розміром */
   image?: SkyImage
 }
 

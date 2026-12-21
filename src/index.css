@@ -4,7 +4,7 @@
   color-scheme: dark;
 }
 
-/* Tailwind v4 не ставить курсор-руку на кнопки: повертаємо для всього клікабельного */
+/* Tailwind v4 no longer sets a pointer cursor on buttons; restore it for everything clickable */
 @layer base {
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']),

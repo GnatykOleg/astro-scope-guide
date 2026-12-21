@@ -4,15 +4,14 @@ import type { TelescopeDesign } from './telescopes'
 export interface TelescopePhoto {
   src: string
   alt: string
-  /** Автор; null, якщо не вказаний (public domain / невідомий) */
+  /** Author; null when not stated (public domain or unknown) */
   author: string | null
   license: string
   licenseUrl: string | null
-  /** Сторінка файлу на Wikimedia Commons */
   page: string
 }
 
-/** Фото з Wikimedia Commons. Лише вільні ліцензії; авторство показується в інтерфейсі. */
+/** Photos from Wikimedia Commons, free licenses only; the credit is shown in the UI. */
 export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto> = {
   refractor: {
     src: asset('telescopes/refractor.jpg'),

@@ -14,18 +14,17 @@ export interface Telescope {
   name: string
   type: string
   design: TelescopeDesign
-  /** Апертура, мм */
+  /** Aperture, mm */
   aperture: number
-  /** Фокусна відстань, мм */
+  /** Focal length, mm */
   focalLength: number
-  /** Запит для пошуку моделі в магазинах (ціни див. prices.ts) */
+  /** Store search query (prices live in prices.ts) */
   searchQuery: string
-  /** Оцінки 1–5 */
   ratings: {
     portability: number
     deepSky: number
     planetary: number
-    /** 5 — не потребує юстування, мінімум налаштувань */
+    /** 5 = no collimation, minimal setup */
     ease: number
   }
   summary: string

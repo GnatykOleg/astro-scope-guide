@@ -1,15 +1,14 @@
 import type { SkyObjectId } from '../data/skyObjects'
 
 export interface SimulatorSettings {
-  /** Апертура телескопа, мм */
+  /** Telescope aperture, mm */
   aperture: number
-  /** Фокусна відстань телескопа, мм */
+  /** Telescope focal length, mm */
   focalLength: number
-  /** Фокусна відстань окуляра, мм */
+  /** Eyepiece focal length, mm */
   eyepiece: number
-  /** Клас неба за шкалою Бортла (1–9) */
+  /** Bortle sky class, 1-9 */
   bortle: number
-  /** Об’єкт спостереження */
   objectId: SkyObjectId
 }
 
@@ -23,7 +22,7 @@ export const DEFAULT_SETTINGS: SimulatorSettings = {
   objectId: 'starfield',
 }
 
-/** Орієнтовна гранична зоряна величина неозброєного ока для кожного класу Бортла. */
+/** Approximate naked-eye limiting magnitude for each Bortle class. */
 export const BORTLE_NELM = [7.6, 7.3, 6.8, 6.3, 5.8, 5.3, 4.8, 4.3, 4.0]
 
 export const BORTLE_LABELS = [
@@ -38,7 +37,7 @@ export const BORTLE_LABELS = [
   'Центр міста',
 ]
 
-/** Видиме поле окуляра, градуси (типовий окуляр 52°). */
+/** Apparent field of a typical eyepiece, degrees. */
 export const EYEPIECE_AFOV = 52
 
 export const magnification = (s: SimulatorSettings) => s.focalLength / s.eyepiece
@@ -48,7 +47,7 @@ export const trueFov = (s: SimulatorSettings) => EYEPIECE_AFOV / magnification(s
 export const exitPupil = (s: SimulatorSettings) => s.aperture / magnification(s)
 export const maxUsefulMagnification = (aperture: number) => aperture * 2
 
-/** Гранична зоряна величина в телескоп: NELM + 5·lg(D/7), де 7 мм — зіниця ока. */
+/** Telescopic limiting magnitude: NELM + 5·log10(D/7), where 7 mm is the dark-adapted pupil. */
 export function limitingMagnitude(aperture: number, bortle: number): number {
   return BORTLE_NELM[bortle - 1] + 5 * Math.log10(aperture / 7)
 }
