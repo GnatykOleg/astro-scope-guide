@@ -9,6 +9,7 @@ astro-scope-guide — астрономічний застосунок (симу�
 - `npm run lint` — oxlint
 - `npm run test:unit` — Vitest (формули оптики, рушій підбору, каталог); файли `*.test.ts` поруч із кодом
 - CI (`.github/workflows/deploy.yml`): lint → unit → e2e → build → деплой на Pages; на PR виконується лише перевірка
+- `npm run test:visual` — порівняння знімків canvas симулятора (`e2e/visual.spec.ts`); у CI не запускається, бо залежить від растеризатора машини; оновити еталони: `npm run test:visual -- --update-snapshots`
 - `npm run test:e2e` — Playwright (збірка + preview, системний Chrome; десктопний і мобільний профілі, перевірка доступності через axe); `npm run test:e2e:ui` — інтерактивний режим, `npm run test:e2e:report` — HTML-звіт
 
 Перед комітом запускайте `npm run build` і `npm run lint`.
@@ -42,6 +43,8 @@ Vite 8, React 19, TypeScript, Tailwind CSS v4 (плагін `@tailwindcss/vite`,
 - `src/components/SourcesList.tsx` — «Джерела й ліцензії» (авторство всіх знімків із даних, бібліотеки, примітки про точність)
 - Нічний режим: клас `night` на `<html>` + SVG-фільтр `#night-red` в `index.html` (лише червоний канал); гаряча клавіша `N`. Гарячі клавіші симулятора (`+`/`-`, `[`/`]`) — в `App.tsx`
 - `public/og.png` — превʼю для соцмереж (1200×630, Юпітер NASA — суспільне надбання); абсолютний URL у `og:image` веде на GitHub Pages
+- PWA: `public/manifest.webmanifest`, `public/sw.js` (network-first кеш, працює офлайн після першого візиту; реєструється лише в production у `src/main.tsx`); фото лише у WebP, тест `src/data/assets.test.ts` перевіряє, що файли існують, мають вільну ліцензію й не «осиротіли»
+- Важкі розділи («Що видно сьогодні», «Довідник») підвантажуються ліниво (`React.lazy` у `App.tsx`); знімок об’єкта в симуляторі вантажиться лише коли його вибрано (`ensureSkyImage`)
 - `src/lib/math.ts` — спільний `clamp`
 - `src/index.css` — підключення Tailwind і базова темна тема
 

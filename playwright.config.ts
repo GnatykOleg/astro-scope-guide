@@ -4,6 +4,9 @@ const PORT = 4173
 
 export default defineConfig({
   testDir: './e2e',
+  // pixel comparisons depend on the machine's rasterizer, so they run only on demand (npm run test:visual)
+  testIgnore: process.env.VISUAL ? undefined : /visual\.spec\.ts/,
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.02 } },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
