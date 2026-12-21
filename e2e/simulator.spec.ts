@@ -224,3 +224,49 @@ test('eyepiece type and seeing change the sky', async ({ page }) => {
   await page.getByLabel('Тип окуляра').selectOption('82')
   await expect(page).toHaveURL(/af=82/)
 })
+
+test.describe('sky realism', () => {
+  test('new deep-sky objects render with credits', async ({ page }) => {
+    for (const [id, author] of [
+      ['m45', /Palomar/],
+      ['dc', /Stephen Rahn/],
+      ['m57', /Hubble Heritage/],
+    ] as const) {
+      await page.goto(`/#/simulator?o=${id}&ap=200&fl=1000&ep=${id === 'm57' ? 6 : 25}&b=2`)
+      await expect(page.getByRole('link', { name: author })).toBeVisible()
+      await expect(page.locator('canvas')).toBeVisible()
+    }
+  })
+
+  test('Moon phase slider appears only for the Moon and changes the picture', async ({ page }) => {
+    await page.goto('/#/simulator?o=starfield')
+    await expect(page.getByRole('textbox', { name: /Фаза Місяця/ })).toHaveCount(0)
+    await page.goto('/#/simulator?o=moon&ap=100&fl=600&ep=25')
+    await expect(page.getByRole('textbox', { name: /Фаза Місяця/ })).toBeVisible()
+    await expect(page.getByText('Повня')).toBeVisible()
+    const full = await canvasHash(page)
+    const age = page.getByRole('textbox', { name: /Фаза Місяця/ })
+    await age.fill('7')
+    await age.press('Enter')
+    await expect(page.getByText('Перша чверть')).toBeVisible()
+    await expect.poll(() => canvasHash(page)).not.toBe(full)
+  })
+
+  test('unadapted eye lowers the limiting magnitude', async ({ page }) => {
+    await page.goto('/#/simulator')
+    const limit = page.getByText(/гранична величина [\d.]+ m/)
+    const before = await limit.textContent()
+    await page.getByRole('switch', { name: /Око адаптоване/ }).uncheck()
+    await expect(limit).not.toHaveText(before ?? '')
+    await expect(page).toHaveURL(/da=0/)
+  })
+
+  test('drift toggle moves the sky and resets when stopped', async ({ page }) => {
+    await page.goto('/#/simulator?o=jupiter&ap=200&fl=1500&ep=5')
+    const before = await canvasHash(page)
+    await page.getByRole('button', { name: /Показати дрейф/ }).click()
+    await expect.poll(() => canvasHash(page), { timeout: 8000 }).not.toBe(before)
+    await page.getByRole('button', { name: 'Зупинити дрейф' }).click()
+    await expect.poll(() => canvasHash(page)).toBe(before)
+  })
+})

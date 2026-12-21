@@ -1,7 +1,7 @@
 import { asset } from '../lib/asset'
 export type ObjectCategory = 'stars' | 'planets' | 'deepsky'
 
-export type SkyObjectId = 'starfield' | 'moon' | 'jupiter' | 'saturn' | 'm31' | 'm42' | 'm13'
+export type SkyObjectId = 'starfield' | 'moon' | 'jupiter' | 'saturn' | 'm31' | 'm42' | 'm13' | 'm45' | 'm57' | 'dc'
 
 export interface SkyImage {
   src: string
@@ -97,6 +97,36 @@ export const SKY_OBJECTS: SkyObject[] = [
     surfaceBrightness: 12,
     note: 'Кулясте скупчення, ≈ 20′.',
     image: { src: asset('sky/m13.jpg'), widthArcmin: 3.3, author: 'NASA, STScI, WikiSky', license: 'Public domain', licenseUrl: null, page: 'https://commons.wikimedia.org/wiki/File:Messier_13_Hubble_WikiSky.jpg' },
+  },
+  {
+    id: 'm45',
+    name: 'M45 Плеяди',
+    category: 'deepsky',
+    sizeArcmin: 110,
+    magnitude: 1.6,
+    surfaceBrightness: 11.6,
+    note: 'Розсіяне скупчення з відбивною туманністю, ≈ 110′ — потрібне широке поле.',
+    image: { src: asset('sky/m45.jpg'), widthArcmin: 125, author: 'NASA, ESA, AURA/Caltech, Palomar Observatory', license: 'Public domain', licenseUrl: null, page: 'https://commons.wikimedia.org/wiki/File:Pleiades_large.jpg' },
+  },
+  {
+    id: 'dc',
+    name: 'Подвійне скупчення',
+    category: 'deepsky',
+    sizeArcmin: 90,
+    magnitude: 3.7,
+    surfaceBrightness: 12.7,
+    note: 'h і χ Персея, два скупчення за 30′ одне від одного.',
+    image: { src: asset('sky/dc.jpg'), widthArcmin: 200, author: 'Stephen Rahn', license: 'CC0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0', page: 'https://commons.wikimedia.org/wiki/File:Double_Cluster_in_Perseus_(49571872261).jpg' },
+  },
+  {
+    id: 'm57',
+    name: 'M57 Кільце',
+    category: 'deepsky',
+    sizeArcmin: 1.4,
+    magnitude: 8.8,
+    surfaceBrightness: 9,
+    note: 'Планетарна туманність, ≈ 86″ × 62″ — потрібне велике збільшення.',
+    image: { src: asset('sky/m57.jpg'), widthArcmin: 3.4, author: 'The Hubble Heritage Team (AURA/STScI/NASA)', license: 'Public domain', licenseUrl: null, page: 'https://commons.wikimedia.org/wiki/File:M57_The_Ring_Nebula.JPG' },
   },
 ]
 

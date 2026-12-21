@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_SETTINGS,
   dawesLimit,
+  effectiveLimit,
+  moonPhaseName,
   exitPupil,
   focalRatio,
   limitingMagnitude,
@@ -56,5 +58,16 @@ describe('optics', () => {
 
   it('computes the Dawes limit', () => {
     expect(dawesLimit(116)).toBe(1)
+  })
+
+  it('lowers the limiting magnitude for an unadapted eye', () => {
+    const adapted = effectiveLimit({ ...scope, darkAdapted: true })
+    expect(adapted - effectiveLimit({ ...scope, darkAdapted: false })).toBeCloseTo(1.2, 5)
+  })
+
+  it('names the Moon phases', () => {
+    expect(moonPhaseName(0)).toBe('Новий місяць')
+    expect(moonPhaseName(15)).toBe('Повня')
+    expect(moonPhaseName(7)).toBe('Перша чверть')
   })
 })

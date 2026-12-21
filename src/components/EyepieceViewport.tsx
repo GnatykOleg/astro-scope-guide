@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { getSkyObject } from '../data/skyObjects'
-import { limitingMagnitude, trueFov, type SimulatorSettings } from '../lib/optics'
+import { effectiveLimit, trueFov, type SimulatorSettings } from '../lib/optics'
 import { describeSky, drawSky, loadSkyImages, type SkyImages } from '../lib/skyRenderer'
+
+/** Earth's rotation moves the sky 15 arcseconds per second. */
+const SIDEREAL_ARCMIN_PER_SEC = 0.25
 
 const pct = (v: number) => (v >= 0.1 ? `${Math.round(v * 100)}%` : `${(v * 100).toFixed(1)}%`)
 
@@ -10,6 +13,9 @@ export function EyepieceViewport({ settings }: { settings: SimulatorSettings }) 
   const [px, setPx] = useState(0)
   // counts loaded photos; each load triggers a redraw
   const [loaded, setLoaded] = useState(0)
+  // untracked mount: the sky drifts at the sidereal rate
+  const [drifting, setDrifting] = useState(false)
+  const [driftArcmin, setDriftArcmin] = useState(0)
   const [images] = useState<SkyImages>(() => loadSkyImages(() => setLoaded((n) => n + 1)))
 
   // keep the canvas pixel size in sync with its CSS size
@@ -29,8 +35,23 @@ export function EyepieceViewport({ settings }: { settings: SimulatorSettings }) 
     if (!canvas || !ctx || px === 0) return
     canvas.width = px
     canvas.height = px
-    drawSky(ctx, px, settings, images)
-  }, [px, settings, images, loaded])
+    drawSky(ctx, px, settings, images, driftArcmin)
+  }, [px, settings, images, loaded, driftArcmin])
+
+  useEffect(() => {
+    if (!drifting) return
+    const start = performance.now()
+    let frame = requestAnimationFrame(function tick(now) {
+      setDriftArcmin(((now - start) / 1000) * SIDEREAL_ARCMIN_PER_SEC)
+      frame = requestAnimationFrame(tick)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [drifting])
+
+  const toggleDrift = () => {
+    setDriftArcmin(0)
+    setDrifting((d) => !d)
+  }
 
   const obj = getSkyObject(settings.objectId)
   const info = describeSky(settings)
@@ -51,8 +72,16 @@ export function EyepieceViewport({ settings }: { settings: SimulatorSettings }) 
           Поле зору {fov.toFixed(2)}° · {obj.name}
           {info.fieldShare !== null
             ? ` займає ${pct(info.fieldShare)} діаметра поля`
-            : ` · гранична величина ${limitingMagnitude(settings.aperture, settings.bortle).toFixed(1)} m`}
+            : ` · гранична величина ${effectiveLimit(settings).toFixed(1)} m`}
         </p>
+        <button
+          type="button"
+          aria-pressed={drifting}
+          onClick={toggleDrift}
+          className={`rounded-full border px-3 py-1 text-xs transition ${drifting ? 'border-indigo-400 bg-indigo-500/15 text-indigo-100' : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-slate-200'}`}
+        >
+          {drifting ? 'Зупинити дрейф' : 'Показати дрейф (без приводу)'}
+        </button>
         {obj.image && (
           <p className="text-xs text-slate-400">
             Знімок:{' '}

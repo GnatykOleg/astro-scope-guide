@@ -1,7 +1,8 @@
 import { SKY_OBJECTS, getSkyObject, type SkyObjectId } from '../data/skyObjects'
 import {
-  limitingMagnitude,
   dawesLimit,
+  effectiveLimit,
+  MOON_SYNODIC_DAYS,
   magnification,
   SEEING_ARCSEC,
   maxUsefulMagnification,
@@ -58,6 +59,17 @@ function drawBackground(ctx: CanvasRenderingContext2D, px: number, bortle: numbe
   ctx.fillRect(0, 0, px, px)
 }
 
+/** Draws the star field twice, shifted, so a drifting sky wraps around instead of leaving a gap. */
+function drawDriftingStars(ctx: CanvasRenderingContext2D, px: number, fov: number, limit: number, driftPx: number) {
+  const shift = ((driftPx % px) + px) % px
+  for (const dx of [shift, shift - px]) {
+    ctx.save()
+    ctx.translate(dx, 0)
+    drawStars(ctx, px, fov, limit)
+    ctx.restore()
+  }
+}
+
 function drawStars(ctx: CanvasRenderingContext2D, px: number, fov: number, limit: number) {
   const unit = px / 100
   const pxPerDeg = px / fov
@@ -81,9 +93,10 @@ function drawStars(ctx: CanvasRenderingContext2D, px: number, fov: number, limit
 /** Surface-brightness limit for extended objects by Bortle class. */
 const SKY_SB_LIMIT = [14.5, 14, 13.4, 12.8, 12.2, 11.6, 10.9, 10.2, 9.5]
 
-function visibility(surfaceBrightness: number, bortle: number, aperture: number) {
-  const score = SKY_SB_LIMIT[bortle - 1] - surfaceBrightness + 1.5 * Math.log10(aperture / 50)
-  return clamp(0.5 + 0.28 * score, 0, 1)
+/** How visible an extended object is: depends on the sky, aperture and whether the eye is dark-adapted. */
+function visibility(surfaceBrightness: number, s: SimulatorSettings) {
+  const score = SKY_SB_LIMIT[s.bortle - 1] - surfaceBrightness + 1.5 * Math.log10(s.aperture / 50)
+  return clamp(0.5 + 0.28 * score, 0, 1) * (s.darkAdapted ? 1 : 0.5)
 }
 
 function drawM13(
@@ -192,6 +205,69 @@ function drawPhoto(
 }
 
 
+/**
+ * Draws the Moon lit according to its age: the lit part is the limb half-disc plus or minus
+ * the half-ellipse of the terminator.
+ */
+function drawMoon(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement | undefined,
+  widthArcmin: number,
+  pxAm: number,
+  px: number,
+  age: number,
+  blurPx: number,
+) {
+  if (!img || !img.complete || img.naturalWidth === 0) return
+  const phase = (age / MOON_SYNODIC_DAYS) * Math.PI * 2
+  const waxing = age <= MOON_SYNODIC_DAYS / 2
+  const cos = Math.cos(phase)
+  const c = px / 2
+  const w = widthArcmin * pxAm
+  const h = (w * img.naturalHeight) / img.naturalWidth
+  const radius = w / 2
+
+  const layer = document.createElement('canvas')
+  layer.width = px
+  layer.height = px
+  const lc = layer.getContext('2d')
+  if (!lc) return
+  lc.imageSmoothingQuality = 'high'
+  lc.filter = blurPx > 0.3 ? `grayscale(0.15) blur(${blurPx.toFixed(2)}px)` : 'grayscale(0.15)'
+  lc.drawImage(img, c - w / 2, c - h / 2, w, h)
+  lc.filter = 'none'
+
+  const mask = document.createElement('canvas')
+  mask.width = px
+  mask.height = px
+  const mc = mask.getContext('2d')
+  if (!mc) return
+  mc.translate(c, c)
+  mc.scale(waxing ? 1 : -1, 1)
+  mc.filter = `blur(${Math.max(0.6, radius * 0.01).toFixed(2)}px)`
+  mc.fillStyle = '#fff'
+  mc.beginPath()
+  mc.arc(0, 0, radius, -Math.PI / 2, Math.PI / 2, false)
+  // crescent: the terminator bulges toward the lit side; gibbous: toward the dark side
+  mc.ellipse(0, 0, Math.abs(cos) * radius, radius, 0, Math.PI / 2, cos > 0 ? -Math.PI / 2 : (3 * Math.PI) / 2, cos > 0)
+  mc.closePath()
+  mc.fill()
+
+  // faint earthshine keeps the dark limb barely visible
+  ctx.save()
+  ctx.globalCompositeOperation = 'screen'
+  ctx.globalAlpha = 0.05
+  ctx.drawImage(layer, 0, 0)
+  ctx.restore()
+
+  lc.globalCompositeOperation = 'destination-in'
+  lc.drawImage(mask, 0, 0)
+  ctx.save()
+  ctx.globalCompositeOperation = 'screen'
+  ctx.drawImage(layer, 0, 0)
+  ctx.restore()
+}
+
 export interface SkyInfo {
   /** Share of the field diameter the object spans (0-1+); null for the star field */
   fieldShare: number | null
@@ -206,21 +282,29 @@ export function describeSky(s: SimulatorSettings): SkyInfo {
     fieldShare: obj.category === 'stars' ? null : obj.sizeArcmin / fovArcmin,
     visibility:
       obj.category === 'deepsky' && obj.surfaceBrightness !== undefined
-        ? visibility(obj.surfaceBrightness, s.bortle, s.aperture)
+        ? visibility(obj.surfaceBrightness, s)
         : null,
   }
 }
 
-export function drawSky(ctx: CanvasRenderingContext2D, px: number, s: SimulatorSettings, images: SkyImages = {}) {
+export function drawSky(
+  ctx: CanvasRenderingContext2D,
+  px: number,
+  s: SimulatorSettings,
+  images: SkyImages = {},
+  /** How far the sky has drifted across the field (untracked mount), arcminutes; positive moves right */
+  driftArcmin = 0,
+) {
   const obj = getSkyObject(s.objectId)
   const fov = trueFov(s)
-  const limit = limitingMagnitude(s.aperture, s.bortle)
+  const limit = effectiveLimit(s)
   const pxAm = px / (fov * 60)
   const c = px / 2
 
   ctx.clearRect(0, 0, px, px)
   drawBackground(ctx, px, s.bortle)
-  if (obj.id !== 'moon') drawStars(ctx, px, fov, limit)
+  const driftPx = driftArcmin * (px / (fov * 60))
+  if (obj.id !== 'moon') drawDriftingStars(ctx, px, fov, limit, driftPx)
 
   // blur: diffraction (Dawes limit ≈ 116″/D) plus over-magnification
   const arcsecPerPx = 60 / pxAm
@@ -232,9 +316,11 @@ export function drawSky(ctx: CanvasRenderingContext2D, px: number, s: SimulatorS
   const photo = obj.image
   const sb = obj.surfaceBrightness
 
+  ctx.save()
+  ctx.translate(driftPx, 0)
   switch (obj.id) {
     case 'moon':
-      drawPhoto(ctx, images.moon, photo?.widthArcmin ?? 31, pxAm, c, { alpha: 1, look: 'grayscale(0.15)', blurPx })
+      drawMoon(ctx, images.moon, photo?.widthArcmin ?? 31, pxAm, px, s.moonAge, blurPx)
       break
     case 'jupiter': {
       // Galilean moons: Io, Europa, Ganymede, Callisto (arcminutes from the center)
@@ -253,22 +339,38 @@ export function drawSky(ctx: CanvasRenderingContext2D, px: number, s: SimulatorS
       drawPhoto(ctx, images.saturn, photo?.widthArcmin ?? 0.7, pxAm, c, { alpha: 1, look: 'saturate(0.8)', blurPx })
       break
     case 'm31': {
-      const v = visibility(sb ?? 13, s.bortle, s.aperture)
+      const v = visibility(sb ?? 13, s)
       drawPhoto(ctx, images.m31, photo?.widthArcmin ?? 285, pxAm, c, { alpha: v, look: 'grayscale(0.8) brightness(0.9)', blurPx })
       break
     }
     case 'm42': {
-      const v = visibility(sb ?? 11, s.bortle, s.aperture)
+      const v = visibility(sb ?? 11, s)
       drawPhoto(ctx, images.m42, photo?.widthArcmin ?? 15, pxAm, c, { alpha: v * 0.9, look: 'grayscale(0.75) brightness(0.9)', blurPx, feather: true })
       break
     }
     case 'm13': {
-      const v = visibility(sb ?? 12, s.bortle, s.aperture)
+      const v = visibility(sb ?? 12, s)
       drawM13(ctx, c, c, pxAm, v, s.aperture, px)
       drawPhoto(ctx, images.m13, photo?.widthArcmin ?? 3.3, pxAm, c, { alpha: v, look: 'grayscale(0.6)', blurPx, feather: true })
+      break
+    }
+    case 'm45': {
+      const v = visibility(sb ?? 11.6, s)
+      drawPhoto(ctx, images.m45, photo?.widthArcmin ?? 125, pxAm, c, { alpha: v * 0.9, look: 'grayscale(0.8) brightness(0.9)', blurPx, feather: true })
+      break
+    }
+    case 'dc': {
+      const v = visibility(sb ?? 12.7, s)
+      drawPhoto(ctx, images.dc, photo?.widthArcmin ?? 200, pxAm, c, { alpha: v, look: 'grayscale(0.5)', blurPx, feather: true })
+      break
+    }
+    case 'm57': {
+      const v = visibility(sb ?? 9, s)
+      drawPhoto(ctx, images.m57, photo?.widthArcmin ?? 3.4, pxAm, c, { alpha: v * 0.9, look: 'grayscale(0.8) brightness(0.9)', blurPx, feather: true })
       break
     }
     default:
       break
   }
+  ctx.restore()
 }

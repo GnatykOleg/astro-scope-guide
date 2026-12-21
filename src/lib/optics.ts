@@ -15,6 +15,10 @@ export interface SimulatorSettings {
   barlow: number
   /** Atmospheric seeing class, 1 (excellent) to 5 (bad) */
   seeing: number
+  /** Moon age in days since new moon, 0-29 */
+  moonAge: number
+  /** Whether the eye is dark-adapted (≈ 20+ min without bright light) */
+  darkAdapted: boolean
   objectId: SkyObjectId
 }
 
@@ -28,6 +32,8 @@ export const DEFAULT_SETTINGS: SimulatorSettings = {
   afov: 52,
   barlow: 1,
   seeing: 2,
+  moonAge: 15,
+  darkAdapted: true,
   objectId: 'starfield',
 }
 
@@ -38,6 +44,7 @@ export const LIMITS = {
   eyepiece: { min: 4, max: 40, step: 1 },
   bortle: { min: 1, max: 9, step: 1 },
   seeing: { min: 1, max: 5, step: 1 },
+  moonAge: { min: 0, max: 29, step: 1 },
 } as const
 
 /** Approximate naked-eye limiting magnitude for each Bortle class. */
@@ -87,4 +94,17 @@ export const maxUsefulMagnification = (aperture: number) => aperture * 2
 /** Telescopic limiting magnitude: NELM + 5·log10(D/7), where 7 mm is the dark-adapted pupil. */
 export function limitingMagnitude(aperture: number, bortle: number): number {
   return BORTLE_NELM[bortle - 1] + 5 * Math.log10(aperture / 7)
+}
+
+/** Magnitudes lost by an eye that has not adapted to the dark. */
+export const UNADAPTED_PENALTY = 1.2
+
+export const effectiveLimit = (s: SimulatorSettings) =>
+  limitingMagnitude(s.aperture, s.bortle) - (s.darkAdapted ? 0 : UNADAPTED_PENALTY)
+
+export const MOON_SYNODIC_DAYS = 29.53
+
+export function moonPhaseName(age: number): string {
+  const names = ['Новий місяць', 'Молодий серп', 'Перша чверть', 'Зростаючий', 'Повня', 'Спадний', 'Остання чверть', 'Старий серп']
+  return names[Math.floor(((age / MOON_SYNODIC_DAYS) * 8 + 0.5) % 8)]
 }
