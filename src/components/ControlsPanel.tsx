@@ -4,6 +4,7 @@ import type { GlossaryKey } from '../data/glossary'
 import { encodeSettings } from '../lib/settingsStorage'
 import { InfoTip } from './InfoTip'
 import { SavedPresets } from './SavedPresets'
+import { CITIES } from '../data/cities'
 import { CATEGORY_LABELS, SKY_OBJECTS, getSkyObject, type ObjectCategory } from '../data/skyObjects'
 import {
   BARLOW_OPTIONS,
@@ -313,6 +314,29 @@ export function ControlsPanel({ settings, onChange }: Props) {
         hint={BORTLE_LABELS[settings.bortle - 1]}
         onChange={set('bortle')}
       />
+
+      <div>
+        <label htmlFor="city-bortle" className="mb-1.5 block text-sm text-slate-300">
+          Підібрати Бортл за містом
+        </label>
+        <select
+          id="city-bortle"
+          value=""
+          onChange={(e) => {
+            const city = CITIES.find((c) => c.name === e.target.value)
+            if (city) onChange({ ...settings, bortle: city.bortle })
+          }}
+          className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-200 focus:border-indigo-400 focus:outline-none"
+        >
+          <option value="">Оберіть місто…</option>
+          {CITIES.map((c) => (
+            <option key={c.name} value={c.name}>
+              {c.name} · центр ≈ {c.bortle}
+            </option>
+          ))}
+        </select>
+        <p className="mt-1 text-xs text-slate-400">Орієнтовно для центру міста; за його межами небо темніше.</p>
+      </div>
 
       <Segmented
         label="Сінг (атмосфера)"

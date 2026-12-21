@@ -35,6 +35,8 @@ Vite 8, React 19, TypeScript, Tailwind CSS v4 (плагін `@tailwindcss/vite`,
 - `e2e/` — тести Playwright (`helpers.ts` з `trackErrors`, `answerQuiz`); `playwright.config.ts` у корені
 - `src/lib/settingsStorage.ts` — кодування параметрів симулятора в URL (`#/simulator?ap=&fl=&ep=&b=&o=`), валідація/обмеження значень, `localStorage` (параметри, збережені набори, відповіді опитування)
 - `src/components/SavedPresets.tsx` — «Мої налаштування» (іменовані набори параметрів)
+- `src/components/TonightPage.tsx`, `src/lib/tonight.ts` — «Що видно сьогодні»: висота об’єктів увечері для міста й дати (astronomy-engine, ніч = Сонце нижче −6°), заважаючий Місяць
+- `src/data/cities.ts` — міста з координатами, часовим поясом і орієнтовним Бортлом центру (також для вибору Бортла в симуляторі)
 - `src/lib/math.ts` — спільний `clamp`
 - `src/index.css` — підключення Tailwind і базова темна тема
 

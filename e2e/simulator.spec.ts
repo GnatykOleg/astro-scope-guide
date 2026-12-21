@@ -270,3 +270,9 @@ test.describe('sky realism', () => {
     await expect.poll(() => canvasHash(page)).toBe(before)
   })
 })
+
+test('city picker sets the Bortle class', async ({ page }) => {
+  await page.goto('/#/simulator?b=2')
+  await page.getByLabel('Підібрати Бортл за містом').selectOption('Київ')
+  await expect(page.getByRole('textbox', { name: /Бортл/ })).toHaveValue('8')
+})

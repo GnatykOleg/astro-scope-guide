@@ -1,7 +1,7 @@
 import { test } from '@playwright/test'
 import { answerQuiz, trackErrors } from './helpers'
 
-for (const route of ['/#/', '/#/recommender', '/#/simulator']) {
+for (const route of ['/#/', '/#/recommender', '/#/simulator', '/#/tonight']) {
   test(`no console errors or failed requests: ${route}`, async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto(route)
