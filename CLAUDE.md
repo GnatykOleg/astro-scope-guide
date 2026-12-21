@@ -25,10 +25,11 @@ Vite 8, React 19, TypeScript, Tailwind CSS v4 (плагін `@tailwindcss/vite`,
 - `src/components/EyepieceViewport.tsx` — кругле поле зору на canvas; підпис з авторством знімка
 - `src/lib/skyRenderer.ts` — малювання неба: зорі за граничною величиною, реальні знімки в масштабі кутового розміру, розмиття від дифракції, сінгу та надмірного збільшення, фази Місяця, дрейф неба без приводу, темнова адаптація
 - `src/data/skyObjects.ts` — об’єкти (зорі, Місяць, Юпітер, Сатурн, M31, M42, M13, M45, Подвійне скупчення, M57) і метадані знімків; файли в `public/sky/` (Wikimedia Commons, лише вільні ліцензії, авторство показується в інтерфейсі)
-- `src/components/TelescopeRecommender.tsx` — майстер із 3 питань і картки рекомендацій
-- `src/components/TelescopeIllustration.tsx` — фото телескопа за схемою (`design`) і підпис з авторством; фото в `public/telescopes/`, джерела й ліцензії в `src/data/telescopePhotos.ts` (Wikimedia Commons, лише вільні ліцензії)
+- `src/components/TelescopeRecommender.tsx` — майстер із 3 питань, картки рекомендацій (вага, «що докупити»), блок «Чому не інші телескопи»
+- `src/components/TelescopeCompare.tsx` — таблиця порівняння двох телескопів з каталогу (кращий показник виділено)
+- `src/components/TelescopeIllustration.tsx` — основне фото за схемою (`design`) і галерея з мініатюрами та підписом з авторством (кілька фото на схему, перше — основне); фото в `public/telescopes/`, джерела й ліцензії в `src/data/telescopePhotos.ts` (Wikimedia Commons, лише вільні ліцензії)
 - `src/components/InfoTip.tsx`, `src/data/glossary.ts` — значок «i» з поясненням термінів (Бортл, апертура, збільшення тощо)
-- `src/data/telescopes.ts` — каталог телескопів (оптичні характеристики, оцінки, плюси/мінуси)
+- `src/data/telescopes.ts` — каталог телескопів (оптичні характеристики, вага, оцінки, плюси/мінуси, «що докупити»); новий телескоп потребує запису й у `prices.ts`
 - `src/data/prices.ts` — орієнтовні ціни в $ і рік `PRICES_AS_OF`; лише для показу, у підборі не враховуються; оновлювати числа разом з роком
 - `src/lib/recommend.ts` — рушій підбору (3 питання: місце, ціль, складність — зважені бали; бюджет не враховується)
 - `src/lib/optics.ts` — тип `SimulatorSettings`, формули оптики, шкала Бортла

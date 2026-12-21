@@ -28,7 +28,9 @@ test('cards: 1-2 telescopes, USD price with year, photo loaded with credit', asy
     const card = cards.nth(i)
     await expect(card).toContainText(/Орієнтовна ціна: ≈ \$\d+/)
     await expect(card).toContainText('2026')
-    const img = card.locator('figure img')
+    const img = card.locator('figure > img')
+    // lazy images load only when scrolled near
+    await img.scrollIntoViewIfNeeded()
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
     await expect(card.locator('figcaption a').first()).toHaveAttribute('href', /commons\.wikimedia\.org/)
     await expect(card.getByRole('link', { name: 'Шукати в магазинах' })).toHaveAttribute('href', /google\.com\/search/)
@@ -70,4 +72,42 @@ test('Test in simulator applies the parameters; the banner returns to the result
   // returning to the simulator by hand shows no banner
   await page.getByRole('tab', { name: 'Симулятор окуляра' }).click()
   await expect(banner).toHaveCount(0)
+})
+
+test.describe('catalog extras', () => {
+  test('photo gallery switches photos and updates the credit', async ({ page }) => {
+    await answerQuiz(page, [/Виїзди за місто/, /Галактики/, /Готовий налаштовувати/])
+    const card = page.getByRole('article').first()
+    const thumbs = card.getByRole('group', { name: 'Інші фото цього типу' }).getByRole('button')
+    await expect(thumbs.nth(0)).toHaveAttribute('aria-pressed', 'true')
+    const credit = card.locator('figcaption')
+    const before = await credit.textContent()
+    await thumbs.nth(1).click()
+    await expect(thumbs.nth(1)).toHaveAttribute('aria-pressed', 'true')
+    await expect(credit).not.toHaveText(before ?? '')
+    await expect(card.getByRole('img', { name: /Добсон/ }).first()).toBeVisible()
+  })
+
+  test('card shows weight and what to buy extra', async ({ page }) => {
+    await answerQuiz(page)
+    const card = page.getByRole('article').first()
+    await expect(card.getByText(/Вага з монтуванням/)).toBeVisible()
+    await expect(card.getByRole('heading', { name: 'Що докупити додатково' })).toBeVisible()
+  })
+
+  test('explains why other telescopes were not recommended', async ({ page }) => {
+    await answerQuiz(page, [/Міський балкон/, /Універсальний/, /Дістав і дивись/])
+    await page.getByText('Чому не інші телескопи з каталогу').click()
+    await expect(page.getByText(/Громіздкий для балкона/).first()).toBeVisible()
+  })
+
+  test('compare table follows the selected telescopes', async ({ page }) => {
+    await answerQuiz(page)
+    const table = page.getByRole('table', { name: /Порівняння/ })
+    await page.getByLabel('Телескоп 1').selectOption('dobson-250-1200')
+    await page.getByLabel('Телескоп 2').selectOption('refractor-70-700')
+    await expect(table.getByRole('columnheader', { name: 'Добсон 250/1200' })).toBeVisible()
+    await expect(table.getByRole('row', { name: /Апертура/ })).toContainText('250 мм')
+    await expect(table.getByRole('row', { name: /Апертура/ })).toContainText('70 мм')
+  })
 })

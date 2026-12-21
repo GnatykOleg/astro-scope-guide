@@ -1,34 +1,66 @@
+import { useState } from 'react'
 import { DESIGN_LABELS, type TelescopeDesign } from '../data/telescopes'
-import { TELESCOPE_PHOTOS } from '../data/telescopePhotos'
+import { TELESCOPE_PHOTOS, type TelescopePhoto } from '../data/telescopePhotos'
 
 interface Props {
   design: TelescopeDesign
   className?: string
 }
 
-/** Photo of a telescope with the given optical design. */
+/** Primary photo of a telescope with the given optical design. */
 export function TelescopeIllustration({ design, className }: Props) {
-  const photo = TELESCOPE_PHOTOS[design]
+  const photo = TELESCOPE_PHOTOS[design][0]
   return <img src={photo.src} alt={`${DESIGN_LABELS[design]} — ${photo.alt}`} loading="lazy" className={className} />
 }
 
 /** Credit line required by the CC licenses. */
-export function PhotoCredit({ design }: { design: TelescopeDesign }) {
-  const p = TELESCOPE_PHOTOS[design]
+function Credit({ photo }: { photo: TelescopePhoto }) {
   return (
     <>
       Фото:{' '}
-      <a href={p.page} target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">
-        {p.author ?? 'Wikimedia Commons'}
+      <a href={photo.page} target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">
+        {photo.author ?? 'Wikimedia Commons'}
       </a>
       {' · '}
-      {p.licenseUrl ? (
-        <a href={p.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">
-          {p.license}
+      {photo.licenseUrl ? (
+        <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">
+          {photo.license}
         </a>
       ) : (
-        p.license
+        photo.license
       )}
     </>
+  )
+}
+
+/** Photos of a design with thumbnails to switch between them. */
+export function TelescopeGallery({ design }: { design: TelescopeDesign }) {
+  const photos = TELESCOPE_PHOTOS[design]
+  const [index, setIndex] = useState(0)
+  const photo = photos[index]
+
+  return (
+    <figure className="mb-5 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+      <img src={photo.src} alt={`${DESIGN_LABELS[design]} — ${photo.alt}`} loading="lazy" className="mx-auto h-64 w-full rounded-md object-contain" />
+      {photos.length > 1 && (
+        <div role="group" aria-label="Інші фото цього типу" className="mt-2 flex justify-center gap-2">
+          {photos.map((p, i) => (
+            <button
+              key={p.src}
+              type="button"
+              aria-label={`Фото ${i + 1} з ${photos.length}: ${p.caption}`}
+              aria-pressed={i === index}
+              onClick={() => setIndex(i)}
+              className={`overflow-hidden rounded-md border-2 transition ${i === index ? 'border-indigo-400' : 'border-slate-700 opacity-70 hover:opacity-100'}`}
+            >
+              <img src={p.src} alt="" loading="lazy" className="size-12 object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+      <figcaption className="mt-2 text-center text-xs text-slate-400">
+        {photo.caption} · <Credit photo={photo} />
+      </figcaption>
+    </figure>
   )
 }

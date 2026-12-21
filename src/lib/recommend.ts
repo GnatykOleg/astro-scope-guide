@@ -94,17 +94,53 @@ function buildReasons(t: Telescope, a: Answers): string[] {
   return reasons
 }
 
-export function recommend(answers: Answers): Recommendation[] {
-  const loc = LOCATIONS[answers.location]
-
-  const scored = TELESCOPES.map((t) => {
+const rankAll = (answers: Answers) =>
+  TELESCOPES.map((t) => {
     const score =
       targetScore(t, answers.target) * 3 + locationScore(t, answers.location) * 2 + easeScore(t, answers.ease) * 2
     return { t, score }
   }).sort((x, y) => y.score - x.score)
 
+const isPicked = (scored: ReturnType<typeof rankAll>, index: number) => {
   const top = scored[0]
-  const picks = [top, scored[1]].filter((s) => s && s.score >= top.score * 0.8)
+  return index < 2 && scored[index].score >= top.score * 0.8
+}
+
+export interface Rejection {
+  telescope: Telescope
+  match: number
+  reason: string
+}
+
+/** The first answer-specific weakness of a telescope, or a generic comparison when it has none. */
+function rejectionReason(t: Telescope, best: Telescope, a: Answers, match: number, bestMatch: number): string {
+  if (a.location === 'balcony' && t.ratings.portability <= 2) return 'Громіздкий для балкона: важко виносити й ніде зберігати.'
+  if (a.target === 'deep' && t.ratings.deepSky <= 2) return 'Для галактик і туманностей замало апертури чи надто довгий фокус.'
+  if (a.target === 'moon' && t.ratings.planetary <= 3) return 'На Місяці й планетах поступається варіантам із вищим контрастом.'
+  if (a.ease === 'easy' && t.ratings.ease <= 3) return 'Потребує юстування або налаштування, а ви хочете «дістав і дивись».'
+  if (t.aperture < best.aperture * 0.8) return `Менша апертура (${t.aperture} мм проти ${best.aperture} мм): менше світла й деталей.`
+  return `За сукупністю ваших відповідей трохи поступається (${match}% проти ${bestMatch}%).`
+}
+
+/** Telescopes that were not recommended, with the reason for each. */
+export function explainRejected(answers: Answers): Rejection[] {
+  const scored = rankAll(answers)
+  const best = scored[0]
+  const bestMatch = Math.round((best.score / MAX_SCORE) * 100)
+  return scored
+    .filter((_, i) => !isPicked(scored, i))
+    .map(({ t, score }) => {
+      const match = Math.round((score / MAX_SCORE) * 100)
+      return { telescope: t, match, reason: rejectionReason(t, best.t, answers, match, bestMatch) }
+    })
+}
+
+export function recommend(answers: Answers): Recommendation[] {
+  const loc = LOCATIONS[answers.location]
+
+  const scored = rankAll(answers)
+
+  const picks = scored.filter((_, i) => isPicked(scored, i))
 
   return picks.map(({ t, score }) => ({
     telescope: t,

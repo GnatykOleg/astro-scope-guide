@@ -16,11 +16,12 @@ import {
   Zap,
 } from 'lucide-react'
 import { PRICES, PRICES_AS_OF } from '../data/prices'
-import { DESIGN_LABELS, type Telescope } from '../data/telescopes'
+import { TELESCOPES, type Telescope } from '../data/telescopes'
+import { TelescopeCompare } from './TelescopeCompare'
 import { InfoTip } from './InfoTip'
-import { PhotoCredit, TelescopeIllustration } from './TelescopeIllustration'
+import { TelescopeGallery } from './TelescopeIllustration'
 import { focalRatio, type TelescopePreset } from '../lib/optics'
-import { recommend, type Answers, type Recommendation } from '../lib/recommend'
+import { explainRejected, recommend, type Answers, type Recommendation } from '../lib/recommend'
 import { loadQuiz, saveQuiz } from '../lib/settingsStorage'
 
 interface Option<V extends string> {
@@ -84,12 +85,7 @@ function ResultCard({
     <article
       className={`rounded-xl border p-6 ${best ? 'border-indigo-500/50 bg-slate-900/80' : 'border-slate-800 bg-slate-900/50'}`}
     >
-      <figure className="mb-5 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-        <TelescopeIllustration design={t.design} className="mx-auto h-64 w-full rounded-md object-contain" />
-        <figcaption className="mt-2 text-center text-xs text-slate-400">
-          {DESIGN_LABELS[t.design]} · <PhotoCredit design={t.design} />
-        </figcaption>
-      </figure>
+      <TelescopeGallery design={t.design} />
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -125,6 +121,10 @@ function ResultCard({
         <span className="text-slate-400"> ({PRICES_AS_OF}; залежить від комплектації та магазину)</span>
       </p>
 
+      <p className="mt-1 text-sm text-slate-400">
+        Вага з монтуванням ≈ {t.weightKg} кг, труба {t.lengthCm} см.
+      </p>
+
       <h4 className="mb-2 mt-5 text-sm font-medium text-slate-300">Чому він вам підходить</h4>
       <ul className="space-y-1.5 text-sm text-slate-300">
         {rec.reasons.map((r) => (
@@ -158,6 +158,18 @@ function ResultCard({
             ))}
           </ul>
         </div>
+      </div>
+
+      <div className="mt-5">
+        <h4 className="mb-2 text-sm font-medium text-slate-300">Що докупити додатково</h4>
+        <ul className="space-y-1.5 text-sm text-slate-300">
+          {t.extras.map((x) => (
+            <li key={x} className="flex gap-2">
+              <ArrowRight className="mt-0.5 size-4 shrink-0 text-indigo-400" />
+              <span>{x}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="mt-5 rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-300">
@@ -226,6 +238,11 @@ export function TelescopeRecommender({
   }
 
   const results = done ? recommend(answers as Answers) : []
+  const rejected = done ? explainRejected(answers as Answers) : []
+  const compareInitial: [string, string] = [
+    results[0]?.telescope.id ?? TELESCOPES[0].id,
+    results[1]?.telescope.id ?? rejected[0]?.telescope.id ?? TELESCOPES[1].id,
+  ]
 
   return (
     <div className="mx-auto w-full max-w-3xl">
@@ -298,6 +315,21 @@ export function TelescopeRecommender({
           {results.map((r, i) => (
             <ResultCard key={r.telescope.id} rec={r} best={i === 0} onApply={onApply} />
           ))}
+
+          {rejected.length > 0 && (
+            <details className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+              <summary className="cursor-pointer text-sm font-medium text-slate-200">Чому не інші телескопи з каталогу</summary>
+              <ul className="mt-3 space-y-2 text-sm text-slate-300">
+                {rejected.map((r) => (
+                  <li key={r.telescope.id}>
+                    <span className="font-medium text-slate-200">{r.telescope.name}</span> · {r.match}% — {r.reason}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+
+          <TelescopeCompare key={compareInitial.join()} initial={compareInitial} />
         </section>
       )}
     </div>
