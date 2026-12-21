@@ -17,6 +17,8 @@ import {
   Zap,
 } from 'lucide-react'
 import { PRICES, PRICES_AS_OF } from '../data/prices'
+import { DESIGN_LABELS } from '../data/telescopes'
+import { TelescopeIllustration } from './TelescopeIllustration'
 import { focalRatio, type TelescopePreset } from '../lib/optics'
 import { recommend, type Answers, type Recommendation } from '../lib/recommend'
 
@@ -91,6 +93,11 @@ function ResultCard({
     <article
       className={`rounded-xl border p-6 ${best ? 'border-indigo-500/50 bg-slate-900/80' : 'border-slate-800 bg-slate-900/50'}`}
     >
+      <figure className="mb-5 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+        <TelescopeIllustration design={t.design} className="mx-auto h-44 w-full max-w-sm" />
+        <figcaption className="mt-1 text-center text-xs text-slate-500">{DESIGN_LABELS[t.design]}</figcaption>
+      </figure>
+
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className={`mb-1 text-xs font-medium uppercase tracking-wider ${best ? 'text-indigo-300' : 'text-slate-500'}`}>
