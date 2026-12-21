@@ -1,0 +1,276 @@
+import { SKY_OBJECTS, getSkyObject, type SkyObjectId } from '../data/skyObjects'
+import {
+  limitingMagnitude,
+  magnification,
+  maxUsefulMagnification,
+  trueFov,
+  type SimulatorSettings,
+} from './optics'
+
+/** Детермінований генератор, щоб небо не «бігало» між перемальовками. */
+function mulberry32(seed: number) {
+  return () => {
+    seed |= 0
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+/* ---------- Зоряне поле ---------- */
+
+/** Діаметр вибірки неба, градуси. Має перекривати найбільше справжнє поле (~7°). */
+const FIELD_DEG = 8
+const STAR_MAG_MAX = 12
+/** Кумулятивна густота: N(<m) ≈ 0,12 · 10^(0,48 · (m − 6)) зір на кв. градус. */
+const STAR_SLOPE = 0.48
+
+interface Star {
+  x: number
+  y: number
+  mag: number
+}
+
+const STARS: Star[] = (() => {
+  const rand = mulberry32(42)
+  const area = Math.PI * (FIELD_DEG / 2) ** 2
+  const total = Math.round(0.12 * 10 ** (STAR_SLOPE * (STAR_MAG_MAX - 6)) * area)
+  const stars: Star[] = []
+  for (let i = 0; i < total; i++) {
+    const mag = STAR_MAG_MAX + Math.log10(rand() || 1e-9) / STAR_SLOPE
+    if (mag < 0) continue
+    const r = Math.sqrt(rand()) * (FIELD_DEG / 2)
+    const a = rand() * Math.PI * 2
+    stars.push({ x: r * Math.cos(a), y: r * Math.sin(a), mag })
+  }
+  return stars
+})()
+
+function drawBackground(ctx: CanvasRenderingContext2D, px: number, bortle: number) {
+  const glow = (bortle - 1) / 8
+  const g = ctx.createRadialGradient(px / 2, px / 2, 0, px / 2, px / 2, px / 2)
+  g.addColorStop(0, `hsl(28 45% ${glow * 17}%)`)
+  g.addColorStop(1, `hsl(28 45% ${glow * 24}%)`)
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, px, px)
+}
+
+function drawStars(ctx: CanvasRenderingContext2D, px: number, fov: number, limit: number) {
+  const unit = px / 100
+  const pxPerDeg = px / fov
+  const half = px / 2
+  ctx.fillStyle = '#fff'
+  for (const s of STARS) {
+    if (s.mag > limit) continue
+    const x = half + s.x * pxPerDeg
+    const y = half + s.y * pxPerDeg
+    if (x < -4 || y < -4 || x > px + 4 || y > px + 4) continue
+    const r = Math.min(0.7, 0.12 + (limit - s.mag) * 0.06) * unit
+    ctx.globalAlpha = Math.min(1, 0.35 + (limit - s.mag) * 0.2)
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.globalAlpha = 1
+}
+
+/* ---------- Deep Sky ---------- */
+
+/** Межа поверхневої яскравості для протяжних об’єктів залежно від класу Бортла. */
+const SKY_SB_LIMIT = [14.5, 14, 13.4, 12.8, 12.2, 11.6, 10.9, 10.2, 9.5]
+
+function visibility(surfaceBrightness: number, bortle: number, aperture: number) {
+  const score = SKY_SB_LIMIT[bortle - 1] - surfaceBrightness + 1.5 * Math.log10(aperture / 50)
+  return clamp(0.5 + 0.28 * score, 0, 1)
+}
+
+function drawM13(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  pxAm: number,
+  v: number,
+  aperture: number,
+  px: number,
+) {
+  const Rc = 10 * pxAm
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Rc)
+  g.addColorStop(0, `rgba(255,246,222,${0.4 * v})`)
+  g.addColorStop(0.3, `rgba(235,235,230,${0.2 * v})`)
+  g.addColorStop(1, 'rgba(235,235,230,0)')
+  ctx.fillStyle = g
+  ctx.fillRect(cx - Rc, cy - Rc, Rc * 2, Rc * 2)
+
+  // чим більша апертура, тим більше окремих зір розділяється
+  const n = Math.round(320 * clamp((aperture - 60) / 160, 0.05, 1))
+  const rand = mulberry32(13)
+  ctx.fillStyle = '#fff'
+  for (let i = 0; i < n; i++) {
+    const r = Math.sqrt(-2 * Math.log(rand() || 1e-9)) * 0.28 * Rc
+    const a = rand() * Math.PI * 2
+    ctx.globalAlpha = clamp(v, 0, 1) * (0.4 + rand() * 0.6)
+    ctx.beginPath()
+    ctx.arc(cx + r * Math.cos(a), cy + r * Math.sin(a), Math.max(0.5, (px / 700) * 0.9), 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.globalAlpha = 1
+}
+
+/* ---------- Реальні знімки ---------- */
+
+export type SkyImages = Partial<Record<SkyObjectId, HTMLImageElement>>
+
+/** Завантажує знімки об’єктів; після кожного викликає onLoad, щоб перемалювати поле. */
+export function loadSkyImages(onLoad: () => void): SkyImages {
+  const images: SkyImages = {}
+  for (const o of SKY_OBJECTS) {
+    if (!o.image) continue
+    const img = new Image()
+    img.onload = onLoad
+    img.src = o.image.src
+    images[o.id] = img
+  }
+  return images
+}
+
+const featherCache = new WeakMap<HTMLImageElement, HTMLCanvasElement>()
+
+/** Копія знімка з плавно прозорими краями, щоб прямокутна вирізка не проступала на небі. */
+function feathered(img: HTMLImageElement): HTMLCanvasElement {
+  const cached = featherCache.get(img)
+  if (cached) return cached
+  const c = document.createElement('canvas')
+  c.width = img.naturalWidth
+  c.height = img.naturalHeight
+  const o = c.getContext('2d')
+  if (o) {
+    o.drawImage(img, 0, 0)
+    o.globalCompositeOperation = 'destination-in'
+    const r = Math.min(c.width, c.height) / 2
+    const g = o.createRadialGradient(c.width / 2, c.height / 2, 0, c.width / 2, c.height / 2, r)
+    g.addColorStop(0, 'rgba(0,0,0,1)')
+    g.addColorStop(0.55, 'rgba(0,0,0,1)')
+    g.addColorStop(1, 'rgba(0,0,0,0)')
+    o.fillStyle = g
+    o.fillRect(0, 0, c.width, c.height)
+  }
+  featherCache.set(img, c)
+  return c
+}
+
+interface PhotoOptions {
+  alpha: number
+  /** CSS-фільтр, напр. знебарвлення: око бачить блідіше за камеру */
+  look: string
+  /** Плавно гасити краї знімка (для вирізок, у яких фон не чорний) */
+  feather?: boolean
+  /** Розмиття від дифракції та надмірного збільшення, у пікселях canvas */
+  blurPx: number
+}
+
+/** Малює знімок у масштабі його кутової ширини; чорний фон не заважає завдяки режиму screen. */
+function drawPhoto(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement | undefined,
+  widthArcmin: number,
+  pxAm: number,
+  c: number,
+  { alpha, look, blurPx, feather }: PhotoOptions,
+) {
+  if (!img || !img.complete || img.naturalWidth === 0 || alpha <= 0) return
+  const w = widthArcmin * pxAm
+  const h = (w * img.naturalHeight) / img.naturalWidth
+  ctx.save()
+  ctx.globalCompositeOperation = 'screen'
+  ctx.globalAlpha = clamp(alpha, 0, 1)
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  ctx.filter = blurPx > 0.3 ? `${look} blur(${blurPx.toFixed(2)}px)` : look
+  ctx.drawImage(feather ? feathered(img) : img, c - w / 2, c - h / 2, w, h)
+  ctx.restore()
+}
+
+/* ---------- Публічне API ---------- */
+
+export interface SkyInfo {
+  /** Частка діаметра поля зору, яку займає об’єкт (0–1+), або null для зоряного поля */
+  fieldShare: number | null
+  /** Наскільки об’єкт помітний за поточних умов, 0–1 (лише Deep Sky) */
+  visibility: number | null
+}
+
+export function describeSky(s: SimulatorSettings): SkyInfo {
+  const obj = getSkyObject(s.objectId)
+  const fovArcmin = trueFov(s) * 60
+  return {
+    fieldShare: obj.category === 'stars' ? null : obj.sizeArcmin / fovArcmin,
+    visibility:
+      obj.category === 'deepsky' && obj.surfaceBrightness !== undefined
+        ? visibility(obj.surfaceBrightness, s.bortle, s.aperture)
+        : null,
+  }
+}
+
+export function drawSky(ctx: CanvasRenderingContext2D, px: number, s: SimulatorSettings, images: SkyImages = {}) {
+  const obj = getSkyObject(s.objectId)
+  const fov = trueFov(s)
+  const limit = limitingMagnitude(s.aperture, s.bortle)
+  const pxAm = px / (fov * 60)
+  const c = px / 2
+
+  ctx.clearRect(0, 0, px, px)
+  drawBackground(ctx, px, s.bortle)
+  if (obj.id !== 'moon') drawStars(ctx, px, fov, limit)
+
+  // розмиття: дифракція (межа Доуса ≈ 116″/D) та надмірне збільшення
+  const arcsecPerPx = 60 / pxAm
+  const diffraction = (116 / s.aperture / arcsecPerPx) * 0.5
+  const over = magnification(s) / maxUsefulMagnification(s.aperture)
+  const overBlur = over > 1 ? Math.min(6, (over - 1) * 4) * (px / 700) : 0
+  const blurPx = Math.min(px * 0.03, Math.hypot(diffraction, overBlur))
+  const photo = obj.image
+  const sb = obj.surfaceBrightness
+
+  switch (obj.id) {
+    case 'moon':
+      drawPhoto(ctx, images.moon, photo?.widthArcmin ?? 31, pxAm, c, { alpha: 1, look: 'grayscale(0.15)', blurPx })
+      break
+    case 'jupiter': {
+      // галілеєві супутники: Іо, Європа, Ганімед, Каллісто (кутові мінути від центру)
+      ctx.fillStyle = '#fff'
+      for (const off of [-2, 3.1, -5, 8.8]) {
+        const x = c + off * pxAm
+        if (x < 0 || x > px) continue
+        ctx.beginPath()
+        ctx.arc(x, c, Math.max(0.8, (px / 700) * 1.4), 0, Math.PI * 2)
+        ctx.fill()
+      }
+      drawPhoto(ctx, images.jupiter, photo?.widthArcmin ?? 0.7, pxAm, c, { alpha: 1, look: 'saturate(0.8)', blurPx })
+      break
+    }
+    case 'saturn':
+      drawPhoto(ctx, images.saturn, photo?.widthArcmin ?? 0.7, pxAm, c, { alpha: 1, look: 'saturate(0.8)', blurPx })
+      break
+    case 'm31': {
+      const v = visibility(sb ?? 13, s.bortle, s.aperture)
+      drawPhoto(ctx, images.m31, photo?.widthArcmin ?? 285, pxAm, c, { alpha: v, look: 'grayscale(0.8) brightness(0.9)', blurPx })
+      break
+    }
+    case 'm42': {
+      const v = visibility(sb ?? 11, s.bortle, s.aperture)
+      drawPhoto(ctx, images.m42, photo?.widthArcmin ?? 15, pxAm, c, { alpha: v * 0.9, look: 'grayscale(0.75) brightness(0.9)', blurPx, feather: true })
+      break
+    }
+    case 'm13': {
+      const v = visibility(sb ?? 12, s.bortle, s.aperture)
+      drawM13(ctx, c, c, pxAm, v, s.aperture, px)
+      drawPhoto(ctx, images.m13, photo?.widthArcmin ?? 3.3, pxAm, c, { alpha: v, look: 'grayscale(0.6)', blurPx, feather: true })
+      break
+    }
+    default:
+      break
+  }
+}
