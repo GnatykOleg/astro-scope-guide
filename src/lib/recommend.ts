@@ -1,13 +1,10 @@
-import { PRICES } from '../data/prices'
 import { TELESCOPES, type Target, type Telescope } from '../data/telescopes'
 import { limitingMagnitude, type TelescopePreset } from './optics'
 
-export type BudgetId = 'lt5k' | '5-15k' | '15-35k' | 'gt35k'
 export type LocationId = 'balcony' | 'yard' | 'car'
 export type EaseId = 'easy' | 'tinker'
 
 export interface Answers {
-  budget: BudgetId
   location: LocationId
   target: Target
   ease: EaseId
@@ -23,14 +20,6 @@ export interface Recommendation {
   limitingMag: number
 }
 
-/** Межі бюджету, ₴ (верхня межа не включається). */
-const BUDGETS: Record<BudgetId, { min: number; max: number; tier: number }> = {
-  lt5k: { min: 0, max: 5000, tier: 0 },
-  '5-15k': { min: 5000, max: 15000, tier: 1 },
-  '15-35k': { min: 15000, max: 35000, tier: 2 },
-  gt35k: { min: 35000, max: Infinity, tier: 3 },
-}
-
 const LOCATIONS: Record<LocationId, { bortle: number; hint: string }> = {
   balcony: {
     bortle: 8,
@@ -44,18 +33,6 @@ const LOCATIONS: Record<LocationId, { bortle: number; hint: string }> = {
     bortle: 3,
     hint: 'Виїзд за місто, подалі від великих населених пунктів, — це Bortle 3 (до ~6,8 m). Чумацький Шлях має структуру, а галактики й туманності розкриваються по-справжньому.',
   },
-}
-
-const tierOfPrice = (price: number) => (price < 5000 ? 0 : price < 15000 ? 1 : price < 35000 ? 2 : 3)
-
-/** Оцінка бюджету 0–3, або null, якщо телескоп дорожчий за бюджет. */
-function budgetScore(t: Telescope, budget: BudgetId): number | null {
-  const b = BUDGETS[budget]
-  const price = PRICES[t.id]
-  if (price.from >= b.max) return null
-  if (price.to > b.min) return 3
-  const gap = b.tier - tierOfPrice((price.from + price.to) / 2)
-  return gap <= 1 ? 1.5 : 0
 }
 
 function targetScore(t: Telescope, target: Target): number {
@@ -76,18 +53,10 @@ function easeScore(t: Telescope, ease: EaseId): number {
   return Math.min(5, t.aperture / 50)
 }
 
-const MAX_SCORE = 5 * 2 + 5 * 3 + 5 * 2 + 5 * 2
+const MAX_SCORE = 5 * 3 + 5 * 2 + 5 * 2
 
 function buildReasons(t: Telescope, a: Answers): string[] {
   const reasons: string[] = []
-  const b = BUDGETS[a.budget]
-
-  reasons.push(
-    PRICES[t.id].to > b.min
-      ? 'Вкладається у ваш бюджет.'
-      : 'Коштує помітно менше за ваш бюджет — решту можна витратити на окуляри чи монтування.',
-  )
-
   const { portability } = t.ratings
   if (a.location === 'balcony') {
     reasons.push(
@@ -129,15 +98,10 @@ function buildReasons(t: Telescope, a: Answers): string[] {
 export function recommend(answers: Answers): Recommendation[] {
   const loc = LOCATIONS[answers.location]
 
-  const scored = TELESCOPES.flatMap((t) => {
-    const budget = budgetScore(t, answers.budget)
-    if (budget === null) return []
+  const scored = TELESCOPES.map((t) => {
     const score =
-      (budget / 3) * 5 * 2 +
-      targetScore(t, answers.target) * 3 +
-      locationScore(t, answers.location) * 2 +
-      easeScore(t, answers.ease) * 2
-    return [{ t, score }]
+      targetScore(t, answers.target) * 3 + locationScore(t, answers.location) * 2 + easeScore(t, answers.ease) * 2
+    return { t, score }
   }).sort((x, y) => y.score - x.score)
 
   const top = scored[0]
