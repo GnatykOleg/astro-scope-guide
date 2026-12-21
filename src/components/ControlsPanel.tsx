@@ -1,12 +1,15 @@
 import { useId, useState } from 'react'
-import { ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Link2, SlidersHorizontal } from 'lucide-react'
 import type { GlossaryKey } from '../data/glossary'
+import { encodeSettings } from '../lib/settingsStorage'
 import { InfoTip } from './InfoTip'
+import { SavedPresets } from './SavedPresets'
 import { CATEGORY_LABELS, SKY_OBJECTS, getSkyObject, type ObjectCategory } from '../data/skyObjects'
 import {
   BORTLE_LABELS,
   exitPupil,
   focalRatio,
+  LIMITS,
   limitingMagnitude,
   magnification,
   maxUsefulMagnification,
@@ -132,6 +135,32 @@ function Stat({ label, value, term }: { label: string; value: string; term: Glos
   )
 }
 
+function CopyLinkButton({ settings }: { settings: SimulatorSettings }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
+
+  const copy = async () => {
+    const url = `${window.location.origin}${window.location.pathname}#/simulator?${encodeSettings(settings)}`
+    try {
+      await navigator.clipboard.writeText(url)
+      setState('copied')
+    } catch {
+      setState('failed')
+    }
+    window.setTimeout(() => setState('idle'), 2000)
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-300 transition hover:border-indigo-400 hover:text-indigo-200"
+    >
+      {state === 'copied' ? <Check className="size-3.5 text-emerald-400" /> : <Link2 className="size-3.5" />}
+      {state === 'copied' ? 'Скопійовано' : state === 'failed' ? 'Не вдалося' : 'Копіювати посилання'}
+    </button>
+  )
+}
+
 export function ControlsPanel({ settings, onChange }: Props) {
   const set = <K extends keyof SimulatorSettings>(key: K) => (value: number) =>
     onChange({ ...settings, [key]: value })
@@ -146,10 +175,13 @@ export function ControlsPanel({ settings, onChange }: Props) {
 
   return (
     <aside className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4 lg:overflow-y-auto">
-      <h2 className="flex items-center gap-2 text-sm font-medium uppercase tracking-wider text-slate-400">
-        <SlidersHorizontal className="size-4" />
-        Параметри
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-sm font-medium uppercase tracking-wider text-slate-400">
+          <SlidersHorizontal className="size-4" />
+          Параметри
+        </h2>
+        <CopyLinkButton settings={settings} />
+      </div>
 
       <div>
         <h3 className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-400">
@@ -186,15 +218,14 @@ export function ControlsPanel({ settings, onChange }: Props) {
         <p className="mt-1.5 text-xs text-slate-400">{getSkyObject(settings.objectId).note}</p>
       </div>
 
-      <Slider label="Апертура телескопа" term="aperture" value={settings.aperture} unit="мм" min={50} max={400} step={10} onChange={set('aperture')} />
-      <Slider label="Фокус телескопа" term="focalLength" value={settings.focalLength} unit="мм" min={300} max={3000} step={10} onChange={set('focalLength')} />
-      <Slider label="Фокус окуляра" term="eyepiece" value={settings.eyepiece} unit="мм" min={4} max={40} step={1} onChange={set('eyepiece')} />
+      <Slider label="Апертура телескопа" term="aperture" value={settings.aperture} unit="мм" {...LIMITS.aperture} onChange={set('aperture')} />
+      <Slider label="Фокус телескопа" term="focalLength" value={settings.focalLength} unit="мм" {...LIMITS.focalLength} onChange={set('focalLength')} />
+      <Slider label="Фокус окуляра" term="eyepiece" value={settings.eyepiece} unit="мм" {...LIMITS.eyepiece} onChange={set('eyepiece')} />
       <Slider
         label="Шкала Бортла"
         term="bortle"
         value={settings.bortle}
-        min={1}
-        max={9}
+        {...LIMITS.bortle}
         hint={BORTLE_LABELS[settings.bortle - 1]}
         onChange={set('bortle')}
       />
@@ -215,6 +246,7 @@ export function ControlsPanel({ settings, onChange }: Props) {
           </p>
         )}
       </div>
+      <SavedPresets settings={settings} onApply={onChange} />
     </aside>
   )
 }

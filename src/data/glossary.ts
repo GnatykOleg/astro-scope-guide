@@ -11,6 +11,7 @@ export type GlossaryKey =
   | 'maxUseful'
   | 'object'
   | 'match'
+  | 'presets'
 
 export const GLOSSARY: Record<GlossaryKey, { title: string; text: string }> = {
   aperture: {
@@ -56,6 +57,10 @@ export const GLOSSARY: Record<GlossaryKey, { title: string; text: string }> = {
   object: {
     title: 'Об’єкт спостереження',
     text: 'Що ви дивитесь: зорі, планети чи Deep Sky (туманності, галактики й скупчення). Розмір і вигляд об’єкта в окулярі залежать від збільшення, апертури та неба.',
+  },
+  presets: {
+    title: 'Мої налаштування',
+    text: 'Збережені набори параметрів симулятора: телескоп, окуляр, небо й об’єкт. Зберігаються лише в цьому браузері, їх можна швидко застосувати або видалити.',
   },
   match: {
     title: 'Відповідність',

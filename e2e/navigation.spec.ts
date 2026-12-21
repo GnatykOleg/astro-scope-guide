@@ -14,7 +14,7 @@ test('home: title, two cards in header order, logo link', async ({ page }) => {
 test('home card opens a section, logo returns home, browser Back works', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /Відкрити симулятор/ }).click()
-  await expect(page).toHaveURL(/#\/simulator$/)
+  await expect(page).toHaveURL(/#\/simulator(\?.*)?$/)
   await expect(tab(page, 'Симулятор окуляра')).toHaveAttribute('aria-selected', 'true')
   await page.getByRole('link', { name: /на головну/ }).click()
   await expect(page.locator('#panel-home')).toBeVisible()

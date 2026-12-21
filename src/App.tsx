@@ -7,6 +7,7 @@ import { TelescopeIllustration } from './components/TelescopeIllustration'
 import { TelescopeRecommender } from './components/TelescopeRecommender'
 import { DESIGN_LABELS, type Telescope as TelescopeModel } from './data/telescopes'
 import { DEFAULT_SETTINGS, type SimulatorSettings, type TelescopePreset } from './lib/optics'
+import { decodeSettings, encodeSettings, hasSettingsParams, loadSettings, saveSettings } from './lib/settingsStorage'
 
 type Tab = 'home' | 'simulator' | 'recommender'
 
@@ -17,28 +18,42 @@ const TABS = [
 ] as const
 
 /** The active section lives in the URL hash, so deep links and browser Back work (also on GitHub Pages). */
-const tabFromHash = (): Tab => {
-  const h = window.location.hash.replace(/^#\/?/, '')
-  return h === 'simulator' || h === 'recommender' ? h : 'home'
+const parseHash = (): { tab: Tab; params: URLSearchParams } => {
+  const [path, query = ''] = window.location.hash.replace(/^#\/?/, '').split('?')
+  const tab: Tab = path === 'simulator' || path === 'recommender' ? path : 'home'
+  return { tab, params: new URLSearchParams(query) }
+}
+
+const initialSettings = (): SimulatorSettings => {
+  const base = loadSettings() ?? DEFAULT_SETTINGS
+  const { params } = parseHash()
+  return hasSettingsParams(params) ? decodeSettings(params, base) : base
 }
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>(tabFromHash)
-  const [settings, setSettings] = useState<SimulatorSettings>(DEFAULT_SETTINGS)
+  const [tab, setTab] = useState<Tab>(() => parseHash().tab)
+  const [settings, setSettings] = useState<SimulatorSettings>(initialSettings)
 
   /** Telescope applied from the recommender; drives the back-to-results banner. */
   const [applied, setApplied] = useState<TelescopeModel | null>(null)
 
   useEffect(() => {
     const onHash = () => {
-      const next = tabFromHash()
+      const { tab: next, params } = parseHash()
       setTab(next)
+      if (next === 'simulator' && hasSettingsParams(params)) setSettings((s) => decodeSettings(params, s))
       if (next === 'recommender') setApplied(null)
       window.scrollTo({ top: 0 })
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
+
+  useEffect(() => {
+    saveSettings(settings)
+    // keep the address shareable; replaceState does not add history entries or fire hashchange
+    if (tab === 'simulator') window.history.replaceState(null, '', `#/simulator?${encodeSettings(settings)}`)
+  }, [settings, tab])
 
   const goTo = (next: Tab) => {
     window.location.hash = next === 'home' ? '#/' : `#/${next}`

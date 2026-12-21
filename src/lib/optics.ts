@@ -22,6 +22,14 @@ export const DEFAULT_SETTINGS: SimulatorSettings = {
   objectId: 'starfield',
 }
 
+/** Allowed ranges and arrow steps of the numeric controls. */
+export const LIMITS = {
+  aperture: { min: 50, max: 400, step: 10 },
+  focalLength: { min: 300, max: 3000, step: 10 },
+  eyepiece: { min: 4, max: 40, step: 1 },
+  bortle: { min: 1, max: 9, step: 1 },
+} as const
+
 /** Approximate naked-eye limiting magnitude for each Bortle class. */
 export const BORTLE_NELM = [7.6, 7.3, 6.8, 6.3, 5.8, 5.3, 4.8, 4.3, 4.0]
 

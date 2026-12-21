@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react'
+import { useEffect, useState, type ComponentType } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -21,6 +21,7 @@ import { InfoTip } from './InfoTip'
 import { PhotoCredit, TelescopeIllustration } from './TelescopeIllustration'
 import { focalRatio, type TelescopePreset } from '../lib/optics'
 import { recommend, type Answers, type Recommendation } from '../lib/recommend'
+import { loadQuiz, saveQuiz } from '../lib/settingsStorage'
 
 interface Option<V extends string> {
   value: V
@@ -187,13 +188,29 @@ function ResultCard({
   )
 }
 
+/** Restores the quiz from storage, dropping anything that is not a valid answer. */
+function restoreQuiz(): { step: number; answers: Draft } {
+  const stored = loadQuiz<{ step?: unknown; answers?: Record<string, unknown> }>()
+  const answers: Draft = {}
+  for (const q of QUESTIONS) {
+    const value = stored?.answers?.[q.key]
+    if (q.options.some((o) => o.value === value)) (answers as Record<string, unknown>)[q.key] = value
+  }
+  const answered = QUESTIONS.filter((q) => answers[q.key] !== undefined).length
+  const step = typeof stored?.step === 'number' ? stored.step : 0
+  return { step: Math.min(Math.max(0, Math.floor(step)), answered), answers }
+}
+
 export function TelescopeRecommender({
   onApply,
 }: {
   onApply: (preset: TelescopePreset, telescope: Telescope) => void
 }) {
-  const [step, setStep] = useState(0)
-  const [answers, setAnswers] = useState<Draft>({})
+  const [saved] = useState(restoreQuiz)
+  const [step, setStep] = useState(saved.step)
+  const [answers, setAnswers] = useState<Draft>(saved.answers)
+
+  useEffect(() => saveQuiz({ step, answers }), [step, answers])
 
   const done = step >= QUESTIONS.length
   const question = QUESTIONS[step]
