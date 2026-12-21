@@ -7,6 +7,8 @@ astro-scope-guide — астрономічний застосунок (симу�
 - `npm run dev` — сервер розробки (Vite)
 - `npm run build` — `tsc -b && vite build` (перевірка типів + збірка)
 - `npm run lint` — oxlint
+- `npm run test:unit` — Vitest (формули оптики, рушій підбору, каталог); файли `*.test.ts` поруч із кодом
+- CI (`.github/workflows/deploy.yml`): lint → unit → e2e → build → деплой на Pages; на PR виконується лише перевірка
 - `npm run test:e2e` — Playwright (збірка + preview, системний Chrome; десктопний і мобільний профілі, перевірка доступності через axe); `npm run test:e2e:ui` — інтерактивний режим, `npm run test:e2e:report` — HTML-звіт
 
 Перед комітом запускайте `npm run build` і `npm run lint`.

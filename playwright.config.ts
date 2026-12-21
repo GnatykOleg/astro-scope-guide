@@ -24,6 +24,8 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
+    // the app must be built for the root path even in CI, where GITHUB_ACTIONS sets a Pages base
+    env: { GITHUB_ACTIONS: '' },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
