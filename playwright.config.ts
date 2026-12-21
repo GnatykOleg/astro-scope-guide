@@ -14,6 +14,8 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     // system Chrome: no need to download Playwright browsers
     channel: 'chrome',
+    // SLOWMO=400 npm run test:e2e:headed slows every action down so you can follow it
+    launchOptions: { slowMo: Number(process.env.SLOWMO) || 0 },
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1366, height: 650 } } },

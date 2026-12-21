@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "test:e2e:headed": "playwright test --headed --project=desktop",
+    "test:e2e:debug": "playwright test --debug --project=desktop"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
