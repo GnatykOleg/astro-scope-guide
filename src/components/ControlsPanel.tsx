@@ -52,7 +52,7 @@ function Slider({ label, value, unit, min, max, step = 1, hint, onChange }: Slid
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-slate-950/60 px-3 py-2">
+    <div className="rounded-lg bg-slate-950/60 px-2.5 py-1.5">
       <div className="text-xs text-slate-500">{label}</div>
       <div className="font-mono text-sm text-slate-100">{value}</div>
     </div>
@@ -66,7 +66,7 @@ export function ControlsPanel({ settings, onChange }: Props) {
   const mag = magnification(settings)
 
   return (
-    <aside className="space-y-5 rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+    <aside className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4 lg:overflow-y-auto">
       <h2 className="flex items-center gap-2 text-sm font-medium uppercase tracking-wider text-slate-400">
         <SlidersHorizontal className="size-4" />
         Параметри
@@ -86,7 +86,7 @@ export function ControlsPanel({ settings, onChange }: Props) {
 
       <div>
         <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-500">Розрахунок</h3>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-3 gap-2 lg:grid-cols-2 xl:grid-cols-3">
           <Stat label="Світлосила" value={`f/${focalRatio(settings).toFixed(1)}`} />
           <Stat label="Збільшення" value={`${mag.toFixed(0)}×`} />
           <Stat label="Справжнє поле" value={`${trueFov(settings).toFixed(2)}°`} />

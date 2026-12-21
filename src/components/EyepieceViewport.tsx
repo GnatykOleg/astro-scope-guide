@@ -33,12 +33,13 @@ export function EyepieceViewport({ settings }: { settings: SimulatorSettings }) 
   const glow = (settings.bortle - 1) / 8
 
   return (
-    <section className="flex flex-col items-center justify-center gap-4 rounded-xl border border-slate-800 bg-slate-900/40 p-6">
+    <section className="flex min-h-0 flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/40 p-4">
+      <div className="grid min-h-80 flex-1 place-items-center [container-type:size]">
       <svg
         viewBox="0 0 100 100"
         role="img"
         aria-label="Поле зору окуляра"
-        className="aspect-square w-full max-w-xl rounded-full border-8 border-slate-800 shadow-[0_0_60px_rgba(99,102,241,0.15)] ring-1 ring-slate-700"
+        className="size-[min(100cqw,100cqh)] rounded-full border-8 border-slate-800 shadow-[0_0_60px_rgba(99,102,241,0.15)] ring-1 ring-slate-700"
       >
         <defs>
           <radialGradient id="sky" cx="50%" cy="50%" r="50%">
@@ -63,7 +64,8 @@ export function EyepieceViewport({ settings }: { settings: SimulatorSettings }) 
           ))}
         </g>
       </svg>
-      <p className="text-sm text-slate-400">
+      </div>
+      <p className="shrink-0 text-center text-sm text-slate-400">
         Поле зору {trueFov(settings).toFixed(2)}° · видно зір: {visible.length}
       </p>
     </section>
