@@ -16,10 +16,11 @@ import { msg } from './i18n/translate'
 
 // pages that are not needed at first load (and pull in astronomy-engine and the glossary) are split out
 const TonightPage = lazy(() => import('./components/TonightPage').then((m) => ({ default: m.TonightPage })))
+const MethodPage = lazy(() => import('./components/MethodPage').then((m) => ({ default: m.MethodPage })))
 const SourcesPage = lazy(() => import('./components/SourcesPage').then((m) => ({ default: m.SourcesPage })))
 const LearnPage = lazy(() => import('./components/LearnPage').then((m) => ({ default: m.LearnPage })))
 
-type Tab = 'home' | 'simulator' | 'recommender' | 'tonight' | 'learn' | 'sources'
+type Tab = 'home' | 'simulator' | 'recommender' | 'tonight' | 'learn' | 'sources' | 'method'
 
 // same order as the cards on the home page
 const TABS = [
@@ -32,7 +33,7 @@ const TABS = [
 /** The active section lives in the URL hash, so deep links and browser Back work (also on GitHub Pages). */
 const parseHash = (): { tab: Tab; params: URLSearchParams } => {
   const [path, query = ''] = window.location.hash.replace(/^#\/?/, '').split('?')
-  const tab: Tab = path === 'simulator' || path === 'recommender' || path === 'tonight' || path === 'learn' || path === 'sources' ? path : 'home'
+  const tab: Tab = path === 'simulator' || path === 'recommender' || path === 'tonight' || path === 'learn' || path === 'sources' || path === 'method' ? path : 'home'
   return { tab, params: new URLSearchParams(query) }
 }
 
@@ -181,18 +182,23 @@ export default function App() {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5">
-        <button
-          type="button"
-          aria-pressed={night}
-          onClick={() => setNight((v) => !v)}
-          title={t('Нічний режим (N)')}
-          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition focus-visible:outline-2 focus-visible:outline-indigo-300 ${night ? 'border-indigo-400 bg-indigo-500/15 text-indigo-100' : 'border-slate-700 text-slate-300 hover:border-slate-500'}`}
+        {/* One pill: the info button cannot be nested in the toggle button, so both share the border */}
+        <div
+          className={`ml-auto inline-flex items-center rounded-lg border text-sm transition ${night ? 'border-indigo-400 bg-indigo-500/15 text-indigo-100' : 'border-slate-700 text-slate-300 hover:border-slate-500'}`}
         >
-          <Flashlight className="size-4" />
-          {t('Нічний режим')}
-        </button>
-        <InfoTip term="nightMode" />
+          <button
+            type="button"
+            aria-pressed={night}
+            onClick={() => setNight((v) => !v)}
+            title={t('Нічний режим (N)')}
+            className="inline-flex items-center gap-2 rounded-l-lg py-1.5 pr-1.5 pl-3 focus-visible:outline-2 focus-visible:outline-indigo-300"
+          >
+            <Flashlight className="size-4" />
+            {t('Нічний режим')}
+          </button>
+          <span className="pr-2.5">
+            <InfoTip term="nightMode" />
+          </span>
         </div>
         <LanguageSwitch />
       </header>
@@ -257,6 +263,14 @@ export default function App() {
           {visited.includes('sources') && (
             <Suspense fallback={<Loading />}>
               <SourcesPage />
+            </Suspense>
+          )}
+        </div>
+
+        <div id="panel-method" role="tabpanel" aria-label={t('Методика й точність')} hidden={tab !== 'method'}>
+          {visited.includes('method') && (
+            <Suspense fallback={<Loading />}>
+              <MethodPage />
             </Suspense>
           )}
         </div>

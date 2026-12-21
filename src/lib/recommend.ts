@@ -96,7 +96,7 @@ function buildReasons(t: Telescope, a: Answers): string[] {
   if (a.ease === 'easy') {
     reasons.push(
       t.ratings.ease >= 4
-        ? tr('Не потребує юстування: дістав, навів і дивишся.')
+        ? tr('Зазвичай не потребує юстування: дістав, навів і дивишся.')
         : tr('Потребує юстування (кілька хвилин раз на кілька виїздів) — це компроміс заради більшої апертури.'),
     )
   } else {
@@ -155,7 +155,7 @@ export function explainRejected(answers: Answers): Rejection[] {
   return scored
     .filter((_, i) => !isShown(scored, i))
     .map(({ t, score }) => {
-      const match = Math.round((score / MAX_SCORE) * 100)
+      const match = Math.min(99, Math.round((score / MAX_SCORE) * 100))
       return { telescope: t, match, reason: rejectionReason(t, best.t, answers, match, bestMatch) }
     })
 }
@@ -172,7 +172,7 @@ export function recommend(answers: Answers): Recommendation[] {
   return picks.map(({ t, score, role }) => ({
     role,
     telescope: t,
-    match: Math.round((score / MAX_SCORE) * 100),
+    match: Math.min(99, Math.round((score / MAX_SCORE) * 100)),
     reasons: role === 'starter' ? [tr('Недорогий старт: коштує в кілька разів менше за головну рекомендацію, тож можна спершу переконатися, що хобі вам до душі.'), ...buildReasons(t, answers)] : buildReasons(t, answers),
     preset: { aperture: t.aperture, focalLength: t.focalLength, bortle: loc.bortle },
     bortleHint: tr(loc.hint),

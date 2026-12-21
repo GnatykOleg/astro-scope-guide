@@ -33,7 +33,7 @@ describe('recommend', () => {
     for (const a of allAnswers) {
       for (const r of recommend(a)) {
         expect(r.match).toBeGreaterThan(0)
-        expect(r.match).toBeLessThanOrEqual(100)
+        expect(r.match).toBeLessThanOrEqual(99)
       }
     }
   })

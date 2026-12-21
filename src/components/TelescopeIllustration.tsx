@@ -64,6 +64,7 @@ export function TelescopeGallery({ design }: { design: TelescopeDesign }) {
       )}
       <figcaption className="mt-2 text-center text-xs text-slate-400">
         {t(photo.caption)} · <Credit photo={photo} />
+        <span className="mt-0.5 block">{t('Фото ілюструє тип конструкції, а не обов’язково саме цю модель.')}</span>
       </figcaption>
     </figure>
   )

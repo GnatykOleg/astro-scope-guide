@@ -27,7 +27,7 @@ test('the language switch translates the interface and persists', async ({ page 
   await expect(page.getByRole('tab', { name: 'Симулятор окуляра' })).toBeVisible()
 })
 
-for (const route of ['/#/', '/#/recommender', '/#/simulator', '/#/simulator?o=moon', '/#/simulator?o=m57', '/#/tonight', '/#/learn', '/#/sources']) {
+for (const route of ['/#/', '/#/recommender', '/#/simulator', '/#/simulator?o=moon', '/#/simulator?o=m57', '/#/tonight', '/#/learn', '/#/sources', '/#/method']) {
   test(`no Ukrainian text left in English mode: ${route}`, async ({ page }) => {
     await page.goto(route)
     await switchTo(page, 'en')

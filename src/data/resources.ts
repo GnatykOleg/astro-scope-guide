@@ -11,6 +11,9 @@ export interface ResourceGroup {
   items: Resource[]
 }
 
+export const REPO_URL = 'https://github.com/GnatykOleg/astro-scope-guide'
+export const ISSUES_URL = `${REPO_URL}/issues/new`
+
 /** Outside tools that complement the app; every link opens in a new tab. */
 export const RESOURCE_GROUPS: ResourceGroup[] = [
   {

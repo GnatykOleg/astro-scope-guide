@@ -35,7 +35,7 @@ export function HomePage({ onOpenSimulator, onOpenRecommender, onOpenTonight, on
           <Compass className="size-8 text-indigo-400" />
           <h3 className="mt-4 text-xl font-semibold">{t('Підбір телескопа')}</h3>
           <p className="mt-2 flex-1 text-sm text-slate-400">
-            {t('Три питання про місце, ціль і складність налаштування. У відповідь: найкращі варіанти з характеристиками, фото та орієнтовною ціною.')}
+            {t('Три питання про місце, ціль і складність налаштування. У відповідь: підходящі варіанти з характеристиками, фото та орієнтовною ціною.')}
           </p>
           <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-indigo-300 group-hover:text-indigo-200">
             {t('Підібрати телескоп')}

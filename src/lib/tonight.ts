@@ -18,7 +18,8 @@ const TARGETS: Target[] = [
 ]
 
 const STEP_MIN = 20
-const NIGHT_SUN_ALT = -6
+/** Nautical twilight ends: the sky is dark enough for planets and bright deep-sky objects (-18° is full astronomical night). */
+export const NIGHT_SUN_ALT = -12
 const LOW_ALT = 25
 const MIN_ALT = 10
 
@@ -26,7 +27,7 @@ export type Verdict = 'good' | 'low' | 'never'
 
 export interface TonightEntry {
   id: SkyObjectId
-  /** Highest altitude reached while the Sun is below -6°, degrees */
+  /** Highest altitude reached while the Sun is below the night threshold, degrees */
   maxAlt: number
   bestTime: Date
   verdict: Verdict
@@ -40,7 +41,7 @@ export interface TonightReport {
   moonIllumination: number
   /** True when the Sun gets below -18° (no twilight glow all night) */
   fullDark: boolean
-  /** First and last sample with the Sun below -6°; null when there is no such night */
+  /** First and last sample with the Sun below the night threshold; null when there is no such night */
   nightStart: Date | null
   nightEnd: Date | null
 }

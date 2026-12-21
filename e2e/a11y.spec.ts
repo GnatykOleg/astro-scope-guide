@@ -49,6 +49,12 @@ test('accessibility: sources page and footer', async ({ page }) => {
   await scan(page)
 })
 
+test('accessibility: methodology page', async ({ page }) => {
+  await page.goto('/#/method')
+  await expect(page.getByRole('heading', { name: 'Методика й точність', level: 2 })).toBeVisible()
+  await scan(page)
+})
+
 test('accessibility: tonight with cloud forecast', async ({ page }) => {
   await page.goto('/#/tonight')
   await expect(page.getByTestId('cloud-result')).toBeVisible()
