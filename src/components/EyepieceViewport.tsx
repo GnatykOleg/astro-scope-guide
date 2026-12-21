@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getSkyObject } from '../data/skyObjects'
 import { effectiveLimit, trueFov, type SimulatorSettings } from '../lib/optics'
-import { describeSky, drawSky, loadSkyImages, type SkyImages } from '../lib/skyRenderer'
+import { describeSky, drawSky, ensureSkyImage, type SkyImages } from '../lib/skyRenderer'
 
 /** Earth's rotation moves the sky 15 arcseconds per second. */
 const SIDEREAL_ARCMIN_PER_SEC = 0.25
@@ -16,7 +16,7 @@ export function EyepieceViewport({ settings, className = '' }: { settings: Simul
   // untracked mount: the sky drifts at the sidereal rate
   const [drifting, setDrifting] = useState(false)
   const [driftArcmin, setDriftArcmin] = useState(0)
-  const [images] = useState<SkyImages>(() => loadSkyImages(() => setLoaded((n) => n + 1)))
+  const imagesRef = useRef<SkyImages>({})
 
   // keep the canvas pixel size in sync with its CSS size
   useEffect(() => {
@@ -35,8 +35,9 @@ export function EyepieceViewport({ settings, className = '' }: { settings: Simul
     if (!canvas || !ctx || px === 0) return
     canvas.width = px
     canvas.height = px
-    drawSky(ctx, px, settings, images, driftArcmin)
-  }, [px, settings, images, loaded, driftArcmin])
+    ensureSkyImage(imagesRef.current, settings.objectId, () => setLoaded((n) => n + 1))
+    drawSky(ctx, px, settings, imagesRef.current, driftArcmin)
+  }, [px, settings, loaded, driftArcmin])
 
   useEffect(() => {
     if (!drifting) return

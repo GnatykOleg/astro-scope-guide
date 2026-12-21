@@ -1,4 +1,4 @@
-import { SKY_OBJECTS, getSkyObject, type SkyObjectId } from '../data/skyObjects'
+import { getSkyObject, type SkyObjectId } from '../data/skyObjects'
 import {
   dawesLimit,
   effectiveLimit,
@@ -134,17 +134,14 @@ function drawM13(
 
 export type SkyImages = Partial<Record<SkyObjectId, HTMLImageElement>>
 
-/** Loads the object photos and calls onLoad after each one so the field can be redrawn. */
-export function loadSkyImages(onLoad: () => void): SkyImages {
-  const images: SkyImages = {}
-  for (const o of SKY_OBJECTS) {
-    if (!o.image) continue
-    const img = new Image()
-    img.onload = onLoad
-    img.src = o.image.src
-    images[o.id] = img
-  }
-  return images
+/** Starts loading the photo of an object the first time it is needed; calls onLoad when it arrives. */
+export function ensureSkyImage(images: SkyImages, id: SkyObjectId, onLoad: () => void) {
+  const src = getSkyObject(id).image?.src
+  if (!src || images[id]) return
+  const img = new Image()
+  img.onload = onLoad
+  img.src = src
+  images[id] = img
 }
 
 const featherCache = new WeakMap<HTMLImageElement, HTMLCanvasElement>()

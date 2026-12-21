@@ -23,7 +23,7 @@ const BY_SA_3 = 'https://creativecommons.org/licenses/by-sa/3.0'
 export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
   refractor: [
     {
-      src: asset('telescopes/refractor.jpg'),
+      src: asset('telescopes/refractor.webp'),
       alt: 'Рефрактор на екваторіальній монтировці',
       caption: 'Початковий рефрактор на екваторіальній монтировці',
       author: 'Peterye2005',
@@ -32,7 +32,7 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
       page: 'https://commons.wikimedia.org/wiki/File:Celestron_Powerseeker_80eq_telescope.JPG',
     },
     {
-      src: asset('telescopes/refractor-2.jpg'),
+      src: asset('telescopes/refractor-2.webp'),
       alt: 'Апохроматичний рефрактор 90 мм на монтировці NEQ6',
       caption: 'Апохромат 90 мм на важкій екваторіальній монтировці',
       author: 'Gustaaf Prins',
@@ -43,7 +43,7 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
   ],
   newtonian: [
     {
-      src: asset('telescopes/newtonian.jpg'),
+      src: asset('telescopes/newtonian.webp'),
       alt: 'Рефлектор Ньютона 150/750 на екваторіальному монтуванні',
       caption: 'Рефлектор 150/750 на екваторіальному монтуванні',
       author: null,
@@ -52,7 +52,7 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
       page: 'https://commons.wikimedia.org/wiki/File:Newton_150-750_Celestron.jpg',
     },
     {
-      src: asset('telescopes/newtonian-2.jpg'),
+      src: asset('telescopes/newtonian-2.webp'),
       alt: 'Рефлектор Ньютона 4,5 дюйма на дерев’яному штативі',
       caption: 'Рефлектор 4,5″ (114 мм) на штативі',
       author: 'Frankee 67',
@@ -63,7 +63,7 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
   ],
   dobsonian: [
     {
-      src: asset('telescopes/dobsonian.jpg'),
+      src: asset('telescopes/dobsonian.webp'),
       alt: 'Настільний Добсон',
       caption: 'Компактний настільний Добсон 114 мм',
       author: 'Morn',
@@ -72,7 +72,7 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
       page: 'https://commons.wikimedia.org/wiki/File:Meade_LightBridge_Mini_114.jpg',
     },
     {
-      src: asset('telescopes/dobsonian-2.jpg'),
+      src: asset('telescopes/dobsonian-2.webp'),
       alt: 'Добсон 114/910 на терасі',
       caption: 'Добсон 114/910 на простій азимутальній основі',
       author: 'Ante Perkovic',
@@ -81,7 +81,7 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
       page: 'https://commons.wikimedia.org/wiki/File:Dobsonian,_d%3D114mm_f%3D910mm,_Nebo_na_poklon_(1).jpg',
     },
     {
-      src: asset('telescopes/dobsonian-3.jpg'),
+      src: asset('telescopes/dobsonian-3.webp'),
       alt: 'Великий Добсон з відкритою фермою на траві',
       caption: 'Великий Добсон із ферменною трубою',
       author: 'James Stewart 669',
@@ -90,7 +90,7 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
       page: 'https://commons.wikimedia.org/wiki/File:Dobsonian_telescope.jpg',
     },
     {
-      src: asset('telescopes/dobsonian-4.jpg'),
+      src: asset('telescopes/dobsonian-4.webp'),
       alt: 'Добсон 20 дюймів із чохлом від розсіяного світла',
       caption: 'Добсон 20″ (для масштабу: це вже майже обсерваторія)',
       author: 'NathanScientific',
@@ -101,7 +101,7 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
   ],
   maksutov: [
     {
-      src: asset('telescopes/maksutov.jpg'),
+      src: asset('telescopes/maksutov.webp'),
       alt: 'Максутов-Кассегрен на вилчастій монтировці',
       caption: 'Компактний Максутов 90 мм на вилчастій монтировці',
       author: null,
@@ -110,7 +110,7 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
       page: 'https://commons.wikimedia.org/wiki/File:Meade_ETX_90.jpg',
     },
     {
-      src: asset('telescopes/maksutov-2.jpg'),
+      src: asset('telescopes/maksutov-2.webp'),
       alt: 'Максутов-Кассегрен 150 мм, вид спереду',
       caption: 'Максутов 150 мм: видно корекційний меніск і вторинне дзеркало',
       author: 'Halfblue',
@@ -119,7 +119,7 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
       page: 'https://commons.wikimedia.org/wiki/File:Maksutov_150mm.jpg',
     },
     {
-      src: asset('telescopes/maksutov-3.jpg'),
+      src: asset('telescopes/maksutov-3.webp'),
       alt: 'Максутов-Кассегрен Intes M703 на екваторіальній монтировці',
       caption: 'Максутов 180 мм (Intes M703) на екваторіальній монтировці',
       author: 'Marie-Lan Nguyen (Jastrow)',

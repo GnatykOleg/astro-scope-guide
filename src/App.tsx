@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { ArrowLeft, BookOpen, Compass, Eye, Flashlight, Moon, Telescope } from 'lucide-react'
 import { ControlsPanel } from './components/ControlsPanel'
 import { HomePage } from './components/HomePage'
 import { EyepieceViewport } from './components/EyepieceViewport'
 import { TelescopeIllustration } from './components/TelescopeIllustration'
-import { LearnPage } from './components/LearnPage'
-import { TonightPage } from './components/TonightPage'
 import { TelescopeRecommender } from './components/TelescopeRecommender'
 import { DESIGN_LABELS, type Telescope as TelescopeModel } from './data/telescopes'
 import { DEFAULT_SETTINGS, LIMITS, type SimulatorSettings, type TelescopePreset } from './lib/optics'
 import { decodeSettings, encodeSettings, hasSettingsParams, loadNightMode, loadSettings, saveNightMode, saveSettings } from './lib/settingsStorage'
+
+// pages that are not needed at first load (and pull in astronomy-engine and the glossary) are split out
+const TonightPage = lazy(() => import('./components/TonightPage').then((m) => ({ default: m.TonightPage })))
+const LearnPage = lazy(() => import('./components/LearnPage').then((m) => ({ default: m.LearnPage })))
 
 type Tab = 'home' | 'simulator' | 'recommender' | 'tonight' | 'learn'
 
@@ -37,10 +39,20 @@ const initialSettings = (): SimulatorSettings => {
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))
 
+const Loading = () => (
+  <p role="status" className="py-10 text-center text-sm text-slate-400">
+    Завантаження…
+  </p>
+)
+
 export default function App() {
   const [night, setNight] = useState(loadNightMode)
+  // lazy sections mount on first visit and stay mounted afterwards, like the others
+  const [visited, setVisited] = useState<Tab[]>([])
   const [tab, setTab] = useState<Tab>(() => parseHash().tab)
   const [settings, setSettings] = useState<SimulatorSettings>(initialSettings)
+
+  if (!visited.includes(tab)) setVisited([...visited, tab])
 
   /** Telescope applied from the recommender; drives the back-to-results banner. */
   const [applied, setApplied] = useState<TelescopeModel | null>(null)
@@ -187,11 +199,19 @@ export default function App() {
         </div>
 
         <div id="panel-tonight" role="tabpanel" aria-labelledby="tab-tonight" hidden={tab !== 'tonight'}>
-          <TonightPage onOpenInSimulator={openInSimulator} />
+          {visited.includes('tonight') && (
+            <Suspense fallback={<Loading />}>
+              <TonightPage onOpenInSimulator={openInSimulator} />
+            </Suspense>
+          )}
         </div>
 
         <div id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" hidden={tab !== 'learn'}>
-          <LearnPage onOpen={goTo} />
+          {visited.includes('learn') && (
+            <Suspense fallback={<Loading />}>
+              <LearnPage onOpen={goTo} />
+            </Suspense>
+          )}
         </div>
       </main>
     </div>
