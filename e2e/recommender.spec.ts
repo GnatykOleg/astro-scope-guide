@@ -111,3 +111,9 @@ test.describe('catalog extras', () => {
     await expect(table.getByRole('row', { name: /Апертура/ })).toContainText('70 мм')
   })
 })
+
+test('result cards warn that the simulator is approximate', async ({ page }) => {
+  await answerQuiz(page)
+  const cards = page.locator('article')
+  for (let i = 0; i < (await cards.count()); i++) await expect(cards.nth(i)).toContainText('орієнтовну картинку')
+})

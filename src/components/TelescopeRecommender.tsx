@@ -202,6 +202,7 @@ function ResultCard({
         {t('Шукати в магазинах')}
         <ExternalLink className="size-4" />
       </a>
+      <p className="mt-2 text-xs text-slate-400">{t('Симулятор показує орієнтовну картинку, а не те, що ви точно побачите.')}</p>
     </article>
   )
 }
