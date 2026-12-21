@@ -274,3 +274,12 @@ test('city picker sets the Bortle class', async ({ page }) => {
   await page.getByLabel('Підібрати Бортл за містом').selectOption('Київ')
   await expect(page.getByRole('textbox', { name: /Бортл/ })).toHaveValue('8')
 })
+
+test('accuracy notice is visible, expands, and does not break the layout', async ({ page }) => {
+  const notice = page.getByTestId('accuracy-notice')
+  await expect(notice).toContainText('орієнтир, а не фотографія')
+  await expect(notice.getByText(/майже безбарвні/)).toBeHidden()
+  await notice.getByText('Докладніше про точність').click()
+  await expect(notice.getByText(/майже безбарвні/)).toBeVisible()
+  await expect(notice.getByText(/Реальні знімки показано в масштабі/)).toBeVisible()
+})

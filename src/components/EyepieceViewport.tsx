@@ -103,6 +103,17 @@ export function EyepieceViewport({ settings, className = '' }: { settings: Simul
             )}
           </p>
         )}
+        <details className="mx-auto max-w-xl text-xs text-slate-400" data-testid="accuracy-notice">
+          <summary className="cursor-pointer select-none rounded px-1 text-slate-300 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-300">
+            {t('Симулятор — орієнтир, а не фотографія того, що ви побачите.')} <span className="underline">{t('Докладніше про точність')}</span>
+          </summary>
+          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-left">
+            <li>{t('Наживо більшість об’єктів значно тьмяніші й майже безбарвні: галактики та туманності виглядають сірими плямками, а кольори на знімках оку недоступні.')}</li>
+            <li>{t('Планети наживо менші й менш деталізовані, ніж на знімках; багато залежить від сінгу, оптики та досвіду спостерігача.')}</li>
+            <li>{t('Розмиття, гранична величина, фази Місяця й вплив засвітки розраховано за спрощеними формулами; шкала Бортла — оцінка, а не вимірювання.')}</li>
+            <li>{t('Реальні знімки показано в масштабі кутового розміру, але деякі масштаби оцінено приблизно.')}</li>
+          </ul>
+        </details>
         {info.fieldShare !== null && info.fieldShare < 0.03 && (
           <p className="text-amber-400">{t('Об’єкт дуже малий у полі — візьміть окуляр з меншою фокусною відстанню.')}</p>
         )}

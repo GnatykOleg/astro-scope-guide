@@ -82,6 +82,7 @@ export function SourcesList() {
       <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-sm text-slate-300">
         <h3 className="mb-2 font-medium text-slate-100">{t('Про точність даних')}</h3>
         <ul className="list-disc space-y-1.5 pl-5">
+          <li>{t('Симулятор показує орієнтовну картинку: наживо об’єкти тьмяніші й безбарвніші, ніж на знімках.')}</li>
           <li>{t('Фото взято з Wikimedia Commons лише під вільними ліцензіями; авторство показується в інтерфейсі.')}</li>
           <li>{t('Положення Місяця, планет і висоти об’єктів обчислює astronomy-engine; координати туманностей і скупчень — каталожні.')}</li>
           <li>{t('Кутовий масштаб деяких знімків (M42, M45, Подвійне скупчення, M57) оцінено за відстанями між зорями на фото.')}</li>

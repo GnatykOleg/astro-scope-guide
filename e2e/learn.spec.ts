@@ -44,7 +44,7 @@ test('collimation guide lists three text steps and no generated diagrams', async
 test('glossary lists many terms and filters by search', async ({ page }) => {
   await section(page, 'Словник').click()
   const all = await page.getByRole('term').count()
-  expect(all).toBeGreaterThanOrEqual(40)
+  expect(all).toBeGreaterThanOrEqual(60)
   await page.getByLabel('Пошук за терміном').fill('Бортла')
   await expect(page.getByRole('term').filter({ hasText: 'Шкала Бортла' })).toHaveCount(1)
   expect(await page.getByRole('term').count()).toBeLessThan(all)
@@ -92,5 +92,12 @@ test('useful resources link to weather and light pollution tools', async ({ page
     await expect(link).toHaveAttribute('target', '_blank')
     await expect(link).toHaveAttribute('rel', /noopener/)
     await expect(link).toHaveAttribute('href', /^https:\/\//)
+  }
+})
+
+test('glossary distinguishes achromat from apochromat and covers safety basics', async ({ page }) => {
+  await section(page, 'Словник').click()
+  for (const term of ['Ахромат', 'Апохромат (ED)', 'Сонячний фільтр', 'Термостабілізація', 'Фокусер', 'Роса', 'Екліптика', 'Бінокль']) {
+    await expect(page.getByRole('term').filter({ hasText: term })).toHaveCount(1)
   }
 })
