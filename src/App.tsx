@@ -8,6 +8,8 @@ import { TelescopeRecommender } from './components/TelescopeRecommender'
 import { DESIGN_LABELS, type Telescope as TelescopeModel } from './data/telescopes'
 import { DEFAULT_SETTINGS, LIMITS, type SimulatorSettings, type TelescopePreset } from './lib/optics'
 import { decodeSettings, encodeSettings, hasSettingsParams, loadNightMode, loadSettings, saveNightMode, saveSettings } from './lib/settingsStorage'
+import { useLang, useT } from './i18n/context'
+import { msg } from './i18n/translate'
 
 // pages that are not needed at first load (and pull in astronomy-engine and the glossary) are split out
 const TonightPage = lazy(() => import('./components/TonightPage').then((m) => ({ default: m.TonightPage })))
@@ -17,10 +19,10 @@ type Tab = 'home' | 'simulator' | 'recommender' | 'tonight' | 'learn'
 
 // same order as the cards on the home page
 const TABS = [
-  { id: 'recommender', label: 'Підбір телескопа', icon: Compass },
-  { id: 'simulator', label: 'Симулятор окуляра', icon: Eye },
-  { id: 'tonight', label: 'Що видно сьогодні', icon: Moon },
-  { id: 'learn', label: 'Довідник', icon: BookOpen },
+  { id: 'recommender', label: msg('Підбір телескопа'), icon: Compass },
+  { id: 'simulator', label: msg('Симулятор окуляра'), icon: Eye },
+  { id: 'tonight', label: msg('Що видно сьогодні'), icon: Moon },
+  { id: 'learn', label: msg('Довідник'), icon: BookOpen },
 ] as const
 
 /** The active section lives in the URL hash, so deep links and browser Back work (also on GitHub Pages). */
@@ -39,13 +41,39 @@ const initialSettings = (): SimulatorSettings => {
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))
 
-const Loading = () => (
-  <p role="status" className="py-10 text-center text-sm text-slate-400">
-    Завантаження…
-  </p>
-)
+function Loading() {
+  const t = useT()
+  return (
+    <p role="status" className="py-10 text-center text-sm text-slate-400">
+      {t('Завантаження…')}
+    </p>
+  )
+}
+
+function LanguageSwitch() {
+  const t = useT()
+  const { lang, setLang } = useLang()
+  return (
+    <div role="group" aria-label={t('Мова інтерфейсу')} className="flex rounded-lg border border-slate-700 p-0.5 text-sm">
+      {(['uk', 'en'] as const).map((l) => (
+        <button
+          key={l}
+          type="button"
+          lang={l}
+          aria-pressed={lang === l}
+          aria-label={l === 'uk' ? 'Українська' : 'English'}
+          onClick={() => setLang(l)}
+          className={`rounded-md px-2.5 py-1 font-medium uppercase transition focus-visible:outline-2 focus-visible:outline-indigo-300 ${lang === l ? 'bg-indigo-500/20 text-indigo-100' : 'text-slate-400 hover:text-slate-200'}`}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 export default function App() {
+  const t = useT()
   const [night, setNight] = useState(loadNightMode)
   // lazy sections mount on first visit and stay mounted afterwards, like the others
   const [visited, setVisited] = useState<Tab[]>([])
@@ -118,14 +146,14 @@ export default function App() {
       <header className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-slate-800 bg-slate-900/60 px-4 py-2">
         <a
           href="#/"
-          aria-label="astro-scope-guide: на головну сторінку"
+          aria-label={t('astro-scope-guide: на головну сторінку')}
           className="flex items-center gap-3 rounded-lg transition hover:text-indigo-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-300"
         >
           <Telescope className="size-6 text-indigo-400" />
           <h1 className="text-lg font-semibold tracking-tight">astro-scope-guide</h1>
         </a>
 
-        <nav role="tablist" aria-label="Розділи" className="-mx-1 flex max-w-full gap-1 overflow-x-auto px-1">
+        <nav role="tablist" aria-label={t('Розділи')} className="-mx-1 flex max-w-full gap-1 overflow-x-auto px-1">
           {TABS.map(({ id, label, icon: Icon }) => {
             const active = tab === id
             return (
@@ -140,7 +168,7 @@ export default function App() {
                 className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-indigo-300 ${active ? 'bg-indigo-500/15 text-indigo-200 ring-1 ring-indigo-500/40' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'}`}
               >
                 <Icon className="size-4" />
-                {label}
+                {t(label)}
               </button>
             )
           })}
@@ -150,12 +178,13 @@ export default function App() {
           type="button"
           aria-pressed={night}
           onClick={() => setNight((v) => !v)}
-          title="Нічний режим (N)"
+          title={t('Нічний режим (N)')}
           className={`ml-auto inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition focus-visible:outline-2 focus-visible:outline-indigo-300 ${night ? 'border-indigo-400 bg-indigo-500/15 text-indigo-100' : 'border-slate-700 text-slate-300 hover:border-slate-500'}`}
         >
           <Flashlight className="size-4" />
-          Нічний режим
+          {t('Нічний режим')}
         </button>
+        <LanguageSwitch />
       </header>
 
       <main className="min-h-0 flex-1 overflow-auto p-4">
@@ -174,9 +203,9 @@ export default function App() {
             <div className="mb-4 flex shrink-0 flex-wrap items-center gap-4 rounded-xl border border-indigo-500/40 bg-indigo-500/10 p-3 pr-4">
               <TelescopeIllustration design={applied.design} className="h-14 w-20 shrink-0 rounded-lg bg-slate-950/60 object-cover" />
               <div className="min-w-0 flex-1">
-                <div className="text-xs text-indigo-300">Параметри застосовано з підбору</div>
-                <div className="truncate font-medium">{applied.name}</div>
-                <div className="text-xs text-slate-400">{DESIGN_LABELS[applied.design]}</div>
+                <div className="text-xs text-indigo-300">{t('Параметри застосовано з підбору')}</div>
+                <div className="truncate font-medium">{t(applied.name)}</div>
+                <div className="text-xs text-slate-400">{t(DESIGN_LABELS[applied.design])}</div>
               </div>
               <button
                 type="button"
@@ -184,7 +213,7 @@ export default function App() {
                 className="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
               >
                 <ArrowLeft className="size-4" />
-                Назад до результатів підбору
+                {t('Назад до результатів підбору')}
               </button>
             </div>
           )}

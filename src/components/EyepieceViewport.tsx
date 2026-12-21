@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { getSkyObject } from '../data/skyObjects'
 import { effectiveLimit, trueFov, type SimulatorSettings } from '../lib/optics'
 import { describeSky, drawSky, ensureSkyImage, type SkyImages } from '../lib/skyRenderer'
+import { useT } from '../i18n/context'
 
 /** Earth's rotation moves the sky 15 arcseconds per second. */
 const SIDEREAL_ARCMIN_PER_SEC = 0.25
@@ -9,6 +10,7 @@ const SIDEREAL_ARCMIN_PER_SEC = 0.25
 const pct = (v: number) => (v >= 0.1 ? `${Math.round(v * 100)}%` : `${(v * 100).toFixed(1)}%`)
 
 export function EyepieceViewport({ settings, className = '' }: { settings: SimulatorSettings; className?: string }) {
+  const t = useT()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [px, setPx] = useState(0)
   // counts loaded photos; each load triggers a redraw
@@ -66,16 +68,16 @@ export function EyepieceViewport({ settings, className = '' }: { settings: Simul
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label={`Поле зору окуляра: ${obj.name}`}
+          aria-label={t('Поле зору окуляра: {name}', { name: t(obj.name) })}
           className="size-[min(100cqw,100cqh)] rounded-full border-8 border-slate-800 shadow-[0_0_60px_rgba(99,102,241,0.15)] ring-1 ring-slate-700"
         />
       </div>
       <div className="shrink-0 space-y-1 text-center text-sm text-slate-400">
         <p>
-          Поле зору {fov.toFixed(2)}° · {obj.name}
+          {t('Поле зору {fov}° · {name}', { fov: fov.toFixed(2), name: t(obj.name) })}
           {info.fieldShare !== null
-            ? ` займає ${pct(info.fieldShare)} діаметра поля`
-            : ` · гранична величина ${effectiveLimit(settings).toFixed(1)} m`}
+            ? ` ${t('займає {pct} діаметра поля', { pct: pct(info.fieldShare) })}`
+            : ` · ${t('гранична величина {mag} m', { mag: effectiveLimit(settings).toFixed(1) })}`}
         </p>
         <button
           type="button"
@@ -83,11 +85,11 @@ export function EyepieceViewport({ settings, className = '' }: { settings: Simul
           onClick={toggleDrift}
           className={`rounded-full border px-3 py-1 text-xs transition ${drifting ? 'border-indigo-400 bg-indigo-500/15 text-indigo-100' : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-slate-200'}`}
         >
-          {drifting ? 'Зупинити дрейф' : 'Показати дрейф (без приводу)'}
+          {drifting ? t('Зупинити дрейф') : t('Показати дрейф (без приводу)')}
         </button>
         {obj.image && (
           <p className="text-xs text-slate-400">
-            Знімок:{' '}
+            {t('Знімок:')}{' '}
             <a href={obj.image.page} target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">
               {obj.image.author}
             </a>
@@ -102,10 +104,10 @@ export function EyepieceViewport({ settings, className = '' }: { settings: Simul
           </p>
         )}
         {info.fieldShare !== null && info.fieldShare < 0.03 && (
-          <p className="text-amber-400">Об’єкт дуже малий у полі — візьміть окуляр з меншою фокусною відстанню.</p>
+          <p className="text-amber-400">{t('Об’єкт дуже малий у полі — візьміть окуляр з меншою фокусною відстанню.')}</p>
         )}
         {info.visibility !== null && info.visibility < 0.2 && (
-          <p className="text-amber-400">За такого неба (Bortle {settings.bortle}) об’єкт майже не видно — потрібне темніше небо.</p>
+          <p className="text-amber-400">{t('За такого неба (Bortle {bortle}) об’єкт майже не видно — потрібне темніше небо.', { bortle: settings.bortle })}</p>
         )}
       </div>
     </section>
