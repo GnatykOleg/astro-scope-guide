@@ -35,11 +35,11 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-slate-800 bg-slate-900/60 px-6 py-3">
+    <div className="flex h-dvh flex-col">
+      <header className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-slate-800 bg-slate-900/60 px-4 py-2">
         <div className="flex items-center gap-3">
           <Telescope className="size-6 text-indigo-400" />
-          <h1 className="text-lg font-semibold tracking-tight">Симулятор Окуляра</h1>
+          <h1 className="text-lg font-semibold tracking-tight">astro-scope-guide</h1>
         </div>
 
         <nav role="tablist" aria-label="Розділи" className="flex gap-1">
@@ -64,10 +64,16 @@ export default function App() {
         </nav>
       </header>
 
-      <main className="flex-1 p-6">
-        <div id="panel-simulator" role="tabpanel" aria-labelledby="tab-simulator" hidden={tab !== 'simulator'}>
+      <main className="min-h-0 flex-1 overflow-auto p-4">
+        <div
+          id="panel-simulator"
+          role="tabpanel"
+          aria-labelledby="tab-simulator"
+          hidden={tab !== 'simulator'}
+          className="flex flex-col lg:h-full"
+        >
           {applied && (
-            <div className="mb-6 flex flex-wrap items-center gap-4 rounded-xl border border-indigo-500/40 bg-indigo-500/10 p-3 pr-4">
+            <div className="mb-4 flex shrink-0 flex-wrap items-center gap-4 rounded-xl border border-indigo-500/40 bg-indigo-500/10 p-3 pr-4">
               <TelescopeIllustration design={applied.design} className="h-14 w-20 shrink-0 rounded-lg bg-slate-950/60" />
               <div className="min-w-0 flex-1">
                 <div className="text-xs text-indigo-300">Параметри застосовано з підбору</div>
@@ -84,7 +90,7 @@ export default function App() {
               </button>
             </div>
           )}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
+          <div className="grid grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[340px_1fr]">
             <ControlsPanel settings={settings} onChange={setSettings} />
             <EyepieceViewport settings={settings} />
           </div>
