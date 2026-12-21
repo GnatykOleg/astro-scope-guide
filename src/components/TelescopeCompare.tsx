@@ -92,7 +92,7 @@ export function TelescopeCompare({ initial }: { initial: [string, string] }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-slate-400">{t('Зеленим позначено кращий показник у рядку. Ціни орієнтовні, див. вище.')}</p>
+      <p className="mt-3 text-xs text-slate-400">{t('Зеленим позначено кращий показник у рядку. Ціни орієнтовні, див. вище. Оцінки «x / 5» — наша суб’єктивна експертна оцінка, а не вимірювання.')}</p>
     </section>
   )
 }

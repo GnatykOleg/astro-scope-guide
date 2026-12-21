@@ -65,7 +65,7 @@ for (const loc of [0, 1, 2]) {
         const cards = page.locator('article')
         const count = await cards.count()
         expect(count).toBeGreaterThanOrEqual(1)
-        await expect(cards.first()).toContainText('Найкращий вибір')
+        await expect(cards.first()).toContainText('Найкраще підходить вам')
 
         const card = await readCard(page, 0)
         // the limiting magnitude on the card follows the same formula as the simulator

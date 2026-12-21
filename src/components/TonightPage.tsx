@@ -4,7 +4,7 @@ import { CITIES, getCity } from '../data/cities'
 import { getSkyObject } from '../data/skyObjects'
 import type { SimulatorSettings } from '../lib/optics'
 import { currentLocale, msg } from '../i18n/translate'
-import { tonightReport, type TonightEntry } from '../lib/tonight'
+import { NIGHT_SUN_ALT, tonightReport, type TonightEntry } from '../lib/tonight'
 import { cloudVerdict, fetchNightClouds, inForecastRange, type CloudVerdict } from '../lib/weather'
 import { lightPollutionUrl, windyUrl } from '../data/resources'
 import { useT } from '../i18n/context'
@@ -114,6 +114,12 @@ export function TonightPage({ onOpenInSimulator }: Props) {
               {!report.fullDark && <div className="mt-1 text-amber-300">{t('У цей час року повністю темного неба немає — триває сутінкове світіння.')}</div>}
               <div className="mt-1 text-xs text-slate-400">
                 {t('Бортл центру міста ≈ {n}; за містом небо темніше на 2–4 класи. Час локальний для міста.', { n: city.bortle })}
+              </div>
+              <div className="mt-1 text-xs text-slate-400">
+                {t('«Ніч» — Сонце нижче {alt}°; для слабких об’єктів краще дочекатися −18°.', { alt: `−${Math.abs(NIGHT_SUN_ALT)}` })}{' '}
+                <a href="#/method" className="underline hover:text-slate-200">
+                  {t('Методика й точність')}
+                </a>
               </div>
             </div>
           </div>

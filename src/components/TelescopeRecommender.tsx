@@ -93,7 +93,7 @@ function ResultCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className={`mb-1 text-xs font-medium uppercase tracking-wider ${best ? 'text-indigo-300' : 'text-slate-400'}`}>
-            {rec.role === 'best' ? t('Найкращий вибір') : rec.role === 'starter' ? t('Недорогий старт') : t('Альтернатива')}
+            {rec.role === 'best' ? t('Найкраще підходить вам') : rec.role === 'starter' ? t('Недорогий старт') : t('Альтернатива')}
           </div>
           <h3 className="text-xl font-semibold">{t(tel.name)}</h3>
           <p className="mt-1 text-sm text-slate-400">{t(tel.summary)}</p>
@@ -323,6 +323,16 @@ export function TelescopeRecommender({
           {results.map((r, i) => (
             <ResultCard key={r.telescope.id} rec={r} best={i === 0} onApply={onApply} />
           ))}
+
+          <aside className="space-y-2 rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-sm text-slate-300">
+            <p>
+              {t('Підбір — орієнтир для початківця за спрощеною моделлю, а не експертний висновок. Перед купівлею прочитайте огляди конкретної моделі.')}{' '}
+              <a href="#/method" className="text-indigo-300 underline hover:text-indigo-200">
+                {t('Як працює підбір')}
+              </a>
+            </p>
+            <p className="text-amber-300">{t('Безпека: ніколи не дивіться на Сонце в телескоп без сертифікованого сонячного фільтра на об’єктиві.')}</p>
+          </aside>
 
           {rejected.length > 0 && (
             <details className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
