@@ -6,6 +6,7 @@ import {
   Check,
   ChevronLeft,
   House,
+  ExternalLink,
   Moon,
   RotateCcw,
   Sparkles,
@@ -15,6 +16,7 @@ import {
   X,
   Zap,
 } from 'lucide-react'
+import { PRICES, PRICES_AS_OF } from '../data/prices'
 import { focalRatio, type TelescopePreset } from '../lib/optics'
 import { recommend, type Answers, type Recommendation } from '../lib/recommend'
 
@@ -109,6 +111,10 @@ function ResultCard({
         <Chip>f/{focalRatio(t).toFixed(1)}</Chip>
         <Chip>{t.type}</Chip>
       </div>
+      <p className="mt-2 text-sm text-slate-400">
+        Орієнтовна ціна: {PRICES[t.id].from.toLocaleString('uk-UA')} – {PRICES[t.id].to.toLocaleString('uk-UA')} ₴
+        <span className="text-slate-500"> (станом на {PRICES_AS_OF}, актуальну перевіряйте в магазинах)</span>
+      </p>
 
       <h4 className="mb-2 mt-5 text-sm font-medium text-slate-300">Чому він вам підходить</h4>
       <ul className="space-y-1.5 text-sm text-slate-300">
@@ -160,6 +166,15 @@ function ResultCard({
         Перевірити в симуляторі
         <ArrowRight className="size-4" />
       </button>
+      <a
+        href={`https://www.google.com/search?tbm=shop&q=${encodeURIComponent(t.searchQuery)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="ml-3 mt-5 inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-indigo-400 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
+      >
+        Шукати в магазинах
+        <ExternalLink className="size-4" />
+      </a>
     </article>
   )
 }
