@@ -87,7 +87,7 @@ function Slider({ label, term, value, unit, min, max, step = 1, hint, onChange }
           <label htmlFor={id}>{label}</label>
           <InfoTip term={term} />
         </span>
-        <span className="flex items-center gap-1 text-xs text-slate-500">
+        <span className="flex items-center gap-1 text-xs text-slate-400">
           <NumberInput id={id} value={value} min={min} max={max} onCommit={onChange} />
           {unit && <span className="w-5">{unit}</span>}
         </span>
@@ -110,7 +110,7 @@ function Slider({ label, term, value, unit, min, max, step = 1, hint, onChange }
           <ChevronRight className="size-4" />
         </button>
       </div>
-      <div className="mt-1 flex justify-between text-xs text-slate-500">
+      <div className="mt-1 flex justify-between text-xs text-slate-400">
         <span>{hint}</span>
         <span>
           {min}–{max}
@@ -124,7 +124,7 @@ function Slider({ label, term, value, unit, min, max, step = 1, hint, onChange }
 function Stat({ label, value, term }: { label: string; value: string; term: GlossaryKey }) {
   return (
     <div className="rounded-lg bg-slate-950/60 px-2.5 py-1.5">
-      <div className="flex items-center gap-1 text-xs text-slate-500">
+      <div className="flex items-center gap-1 text-xs text-slate-400">
         {label}
         <InfoTip term={term} />
       </div>
@@ -153,7 +153,7 @@ export function ControlsPanel({ settings, onChange }: Props) {
       </h2>
 
       <div>
-        <h3 className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">
+        <h3 className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-400">
           Об’єкт спостереження
           <InfoTip term="object" />
         </h3>
@@ -184,7 +184,7 @@ export function ControlsPanel({ settings, onChange }: Props) {
             </button>
           ))}
         </div>
-        <p className="mt-1.5 text-xs text-slate-500">{getSkyObject(settings.objectId).note}</p>
+        <p className="mt-1.5 text-xs text-slate-400">{getSkyObject(settings.objectId).note}</p>
       </div>
 
       <Slider label="Апертура телескопа" term="aperture" value={settings.aperture} unit="мм" min={50} max={400} step={10} onChange={set('aperture')} />
@@ -201,7 +201,7 @@ export function ControlsPanel({ settings, onChange }: Props) {
       />
 
       <div>
-        <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-500">Розрахунок</h3>
+        <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-400">Розрахунок</h3>
         <div className="grid grid-cols-3 gap-2 lg:grid-cols-2 xl:grid-cols-3">
           <Stat term="fRatio" label="Світлосила" value={`f/${focalRatio(settings).toFixed(1)}`} />
           <Stat term="magnification" label="Збільшення" value={`${mag.toFixed(0)}×`} />

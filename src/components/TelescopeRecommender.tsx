@@ -85,14 +85,14 @@ function ResultCard({
     >
       <figure className="mb-5 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
         <TelescopeIllustration design={t.design} className="mx-auto h-64 w-full rounded-md object-contain" />
-        <figcaption className="mt-2 text-center text-xs text-slate-500">
+        <figcaption className="mt-2 text-center text-xs text-slate-400">
           {DESIGN_LABELS[t.design]} · <PhotoCredit design={t.design} />
         </figcaption>
       </figure>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className={`mb-1 text-xs font-medium uppercase tracking-wider ${best ? 'text-indigo-300' : 'text-slate-500'}`}>
+          <div className={`mb-1 text-xs font-medium uppercase tracking-wider ${best ? 'text-indigo-300' : 'text-slate-400'}`}>
             {best ? 'Найкращий вибір' : 'Альтернатива'}
           </div>
           <h3 className="text-xl font-semibold">{t.name}</h3>
@@ -100,7 +100,7 @@ function ResultCard({
         </div>
         <div className="text-right">
           <div className="text-2xl font-semibold text-indigo-300">{rec.match}%</div>
-          <div className="flex items-center justify-end gap-1 text-xs text-slate-500">
+          <div className="flex items-center justify-end gap-1 text-xs text-slate-400">
             відповідність
             <InfoTip term="match" />
           </div>
@@ -121,7 +121,7 @@ function ResultCard({
       </div>
       <p className="mt-2 text-sm text-slate-400">
         Орієнтовна ціна: ≈ ${PRICES[t.id].from.toLocaleString('uk-UA')} – ${PRICES[t.id].to.toLocaleString('uk-UA')}
-        <span className="text-slate-500"> ({PRICES_AS_OF}; залежить від комплектації та магазину)</span>
+        <span className="text-slate-400"> ({PRICES_AS_OF}; залежить від комплектації та магазину)</span>
       </p>
 
       <h4 className="mb-2 mt-5 text-sm font-medium text-slate-300">Чому він вам підходить</h4>
@@ -220,7 +220,7 @@ export function TelescopeRecommender({
 
       {!done && question && (
         <section>
-          <div className="mb-1 text-sm text-slate-500">
+          <div className="mb-1 text-sm text-slate-400">
             Питання {step + 1} з {QUESTIONS.length}
           </div>
           <h2 className="mb-5 text-2xl font-semibold tracking-tight">{question.title}</h2>

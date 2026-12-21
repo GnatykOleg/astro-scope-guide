@@ -54,7 +54,7 @@ export function EyepieceViewport({ settings }: { settings: SimulatorSettings }) 
             : ` · гранична величина ${limitingMagnitude(settings.aperture, settings.bortle).toFixed(1)} m`}
         </p>
         {obj.image && (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-400">
             Знімок:{' '}
             <a href={obj.image.page} target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">
               {obj.image.author}
