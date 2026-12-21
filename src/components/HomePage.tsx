@@ -65,7 +65,7 @@ export function HomePage({ onOpenSimulator, onOpenRecommender }: Props) {
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-xs text-slate-500">
+        <p className="mt-4 text-xs text-slate-400">
           Незнайомі терміни, як-от апертура чи шкала Бортла, пояснює значок «i» поруч із ними.
         </p>
       </section>

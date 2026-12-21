@@ -52,7 +52,7 @@ export function InfoTip({ term }: { term: GlossaryKey }) {
         onMouseLeave={close}
         onFocus={open}
         onBlur={close}
-        className="inline-flex size-4 shrink-0 items-center justify-center rounded-full align-middle text-slate-500 transition hover:text-indigo-300 focus-visible:text-indigo-300 focus-visible:outline-2 focus-visible:outline-indigo-300"
+        className="inline-flex size-4 shrink-0 items-center justify-center rounded-full align-middle text-slate-400 transition hover:text-indigo-300 focus-visible:text-indigo-300 focus-visible:outline-2 focus-visible:outline-indigo-300"
       >
         <Info className="size-3.5" />
       </button>
