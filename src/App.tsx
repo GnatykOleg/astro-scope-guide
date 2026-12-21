@@ -105,6 +105,11 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
+  // on narrow screens the tab bar scrolls sideways; keep the active tab in view
+  useEffect(() => {
+    document.getElementById(`tab-${tab}`)?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [tab])
+
   useEffect(() => {
     saveSettings(settings)
     // keep the address shareable; replaceState does not add history entries or fire hashchange

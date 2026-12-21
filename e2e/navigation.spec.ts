@@ -36,3 +36,39 @@ test('only the active section tab is selected', async ({ page }) => {
   await expect(tab(page, 'Підбір телескопа')).toHaveAttribute('aria-selected', 'true')
   await expect(tab(page, 'Симулятор окуляра')).toHaveAttribute('aria-selected', 'false')
 })
+
+test('the active tab is fully visible inside the tab bar on a phone', async ({ page }) => {
+  for (const [route, name] of [
+    ['/#/recommender', 'Підбір телескопа'],
+    ['/#/simulator', 'Симулятор окуляра'],
+    ['/#/tonight', 'Що видно сьогодні'],
+    ['/#/learn', 'Довідник'],
+  ] as const) {
+    await page.goto(route)
+    const nav = page.getByRole('tablist', { name: 'Розділи' })
+    const active = nav.getByRole('tab', { name })
+    await expect(active).toHaveAttribute('aria-selected', 'true')
+    await expect
+      .poll(async () => {
+        const n = await nav.boundingBox()
+        const a = await active.boundingBox()
+        return !!n && !!a && a.x >= n.x - 1 && a.x + a.width <= n.x + n.width + 1
+      })
+      .toBe(true)
+  }
+})
+
+test('switching tabs by tapping keeps the new tab in view', async ({ page }) => {
+  await page.goto('/#/recommender')
+  const nav = page.getByRole('tablist', { name: 'Розділи' })
+  await nav.getByRole('tab', { name: 'Симулятор окуляра' }).click()
+  await page.evaluate(() => (location.hash = '#/learn'))
+  const active = nav.getByRole('tab', { name: 'Довідник' })
+  await expect
+    .poll(async () => {
+      const n = await nav.boundingBox()
+      const a = await active.boundingBox()
+      return !!n && !!a && a.x >= n.x - 1 && a.x + a.width <= n.x + n.width + 1
+    })
+    .toBe(true)
+})
