@@ -9,6 +9,12 @@ export interface SimulatorSettings {
   eyepiece: number
   /** Bortle sky class, 1-9 */
   bortle: number
+  /** Eyepiece apparent field of view, degrees */
+  afov: number
+  /** Barlow lens multiplier */
+  barlow: number
+  /** Atmospheric seeing class, 1 (excellent) to 5 (bad) */
+  seeing: number
   objectId: SkyObjectId
 }
 
@@ -19,6 +25,9 @@ export const DEFAULT_SETTINGS: SimulatorSettings = {
   focalLength: 650,
   eyepiece: 25,
   bortle: 5,
+  afov: 52,
+  barlow: 1,
+  seeing: 2,
   objectId: 'starfield',
 }
 
@@ -28,6 +37,7 @@ export const LIMITS = {
   focalLength: { min: 300, max: 3000, step: 10 },
   eyepiece: { min: 4, max: 40, step: 1 },
   bortle: { min: 1, max: 9, step: 1 },
+  seeing: { min: 1, max: 5, step: 1 },
 } as const
 
 /** Approximate naked-eye limiting magnitude for each Bortle class. */
@@ -45,13 +55,32 @@ export const BORTLE_LABELS = [
   'Центр міста',
 ]
 
-/** Apparent field of a typical eyepiece, degrees. */
-export const EYEPIECE_AFOV = 52
+/** Typical eyepiece designs and their apparent field of view, degrees. */
+export const EYEPIECE_TYPES = [
+  { afov: 45, label: 'Простий (Кельнер) · 45°' },
+  { afov: 52, label: 'Плессл · 52°' },
+  { afov: 68, label: 'Ширококутний · 68°' },
+  { afov: 82, label: 'Надширокий · 82°' },
+] as const
 
-export const magnification = (s: SimulatorSettings) => s.focalLength / s.eyepiece
-export const focalRatio = (s: Pick<SimulatorSettings, 'aperture' | 'focalLength'>) =>
-  s.focalLength / s.aperture
-export const trueFov = (s: SimulatorSettings) => EYEPIECE_AFOV / magnification(s)
+export const BARLOW_OPTIONS = [1, 2, 3] as const
+
+/** Typical seeing (blur from air turbulence), arcseconds. */
+export const SEEING_ARCSEC = [0.7, 1.2, 2, 3, 4.5]
+export const SEEING_LABELS = ['Відмінний', 'Добрий', 'Середній', 'Поганий', 'Дуже поганий']
+
+/** Nearest known eyepiece field, so arbitrary input still maps to a listed design. */
+export const snapAfov = (afov: number) =>
+  EYEPIECE_TYPES.reduce((best, t) => (Math.abs(t.afov - afov) < Math.abs(best.afov - afov) ? t : best)).afov
+
+/** Focal length with the Barlow lens in the light path. */
+export const effectiveFocal = (s: Pick<SimulatorSettings, 'focalLength' | 'barlow'>) => s.focalLength * s.barlow
+export const magnification = (s: SimulatorSettings) => effectiveFocal(s) / s.eyepiece
+export const focalRatio = (s: Pick<SimulatorSettings, 'aperture' | 'focalLength' | 'barlow'>) =>
+  effectiveFocal(s) / s.aperture
+export const trueFov = (s: SimulatorSettings) => s.afov / magnification(s)
+/** Dawes resolution limit, arcseconds. */
+export const dawesLimit = (aperture: number) => 116 / aperture
 export const exitPupil = (s: SimulatorSettings) => s.aperture / magnification(s)
 export const maxUsefulMagnification = (aperture: number) => aperture * 2
 

@@ -1,7 +1,9 @@
 import { SKY_OBJECTS, getSkyObject, type SkyObjectId } from '../data/skyObjects'
 import {
   limitingMagnitude,
+  dawesLimit,
   magnification,
+  SEEING_ARCSEC,
   maxUsefulMagnification,
   trueFov,
   type SimulatorSettings,
@@ -222,10 +224,11 @@ export function drawSky(ctx: CanvasRenderingContext2D, px: number, s: SimulatorS
 
   // blur: diffraction (Dawes limit ≈ 116″/D) plus over-magnification
   const arcsecPerPx = 60 / pxAm
-  const diffraction = (116 / s.aperture / arcsecPerPx) * 0.5
+  const diffraction = (dawesLimit(s.aperture) / arcsecPerPx) * 0.5
+  const seeing = (SEEING_ARCSEC[s.seeing - 1] / arcsecPerPx) * 0.4
   const over = magnification(s) / maxUsefulMagnification(s.aperture)
   const overBlur = over > 1 ? Math.min(6, (over - 1) * 4) * (px / 700) : 0
-  const blurPx = Math.min(px * 0.03, Math.hypot(diffraction, overBlur))
+  const blurPx = Math.min(px * 0.03, Math.hypot(diffraction, seeing, overBlur))
   const photo = obj.image
   const sb = obj.surfaceBrightness
 

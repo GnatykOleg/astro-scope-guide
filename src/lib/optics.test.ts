@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_SETTINGS,
+  dawesLimit,
   exitPupil,
   focalRatio,
   limitingMagnitude,
@@ -40,5 +41,20 @@ describe('optics', () => {
   it('adds about 2 magnitudes when the aperture grows 2.5 times', () => {
     const gain = limitingMagnitude(175, 4) - limitingMagnitude(70, 4)
     expect(gain).toBeCloseTo(5 * Math.log10(2.5), 5)
+  })
+
+  it('applies the Barlow lens to magnification, focal ratio and field', () => {
+    const barlowed = { ...scope, barlow: 2 }
+    expect(magnification(barlowed)).toBe(52)
+    expect(focalRatio(barlowed)).toBe(10)
+    expect(trueFov(barlowed)).toBeCloseTo(1, 5)
+  })
+
+  it('uses the eyepiece apparent field for the true field', () => {
+    expect(trueFov({ ...scope, afov: 82 })).toBeCloseTo(82 / 26, 5)
+  })
+
+  it('computes the Dawes limit', () => {
+    expect(dawesLimit(116)).toBe(1)
   })
 })
