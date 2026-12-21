@@ -1,8 +1,9 @@
-import { ArrowRight, Compass, Eye, Telescope } from 'lucide-react'
+import { ArrowRight, Compass, Eye, Moon, Telescope } from 'lucide-react'
 
 interface Props {
   onOpenSimulator: () => void
   onOpenRecommender: () => void
+  onOpenTonight: () => void
 }
 
 const STEPS = [
@@ -11,7 +12,7 @@ const STEPS = [
   'Перевірте вибір у симуляторі: побачите Місяць, планети чи туманність так, як їх покаже окуляр.',
 ]
 
-export function HomePage({ onOpenSimulator, onOpenRecommender }: Props) {
+export function HomePage({ onOpenSimulator, onOpenRecommender, onOpenTonight }: Props) {
   const card =
     'group flex flex-col rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-left transition hover:border-indigo-500/60 hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300'
 
@@ -25,7 +26,7 @@ export function HomePage({ onOpenSimulator, onOpenRecommender }: Props) {
         </p>
       </div>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-2">
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <button type="button" onClick={onOpenRecommender} className={card}>
           <Compass className="size-8 text-indigo-400" />
           <h3 className="mt-4 text-xl font-semibold">Підбір телескопа</h3>
@@ -48,6 +49,18 @@ export function HomePage({ onOpenSimulator, onOpenRecommender }: Props) {
           </p>
           <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-indigo-300 group-hover:text-indigo-200">
             Відкрити симулятор
+            <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+          </span>
+        </button>
+
+        <button type="button" onClick={onOpenTonight} className={card}>
+          <Moon className="size-8 text-indigo-400" />
+          <h3 className="mt-4 text-xl font-semibold">Що видно сьогодні</h3>
+          <p className="mt-2 flex-1 text-sm text-slate-400">
+            Оберіть місто й дату: покажемо, які планети, Місяць і туманності високо над горизонтом цього вечора.
+          </p>
+          <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-indigo-300 group-hover:text-indigo-200">
+            Що дивитися
             <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
           </span>
         </button>

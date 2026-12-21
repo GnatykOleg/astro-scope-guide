@@ -28,3 +28,9 @@ test('accessibility: simulator', async ({ page }) => {
   await expect(page.locator('canvas')).toBeVisible()
   await scan(page)
 })
+
+test('accessibility: tonight', async ({ page }) => {
+  await page.goto('/#/tonight')
+  await expect(page.getByRole('heading', { name: 'Що видно сьогодні', level: 2 })).toBeVisible()
+  await scan(page)
+})

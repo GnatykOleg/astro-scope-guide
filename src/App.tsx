@@ -1,26 +1,28 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Compass, Eye, Telescope } from 'lucide-react'
+import { ArrowLeft, Compass, Eye, Moon, Telescope } from 'lucide-react'
 import { ControlsPanel } from './components/ControlsPanel'
 import { HomePage } from './components/HomePage'
 import { EyepieceViewport } from './components/EyepieceViewport'
 import { TelescopeIllustration } from './components/TelescopeIllustration'
+import { TonightPage } from './components/TonightPage'
 import { TelescopeRecommender } from './components/TelescopeRecommender'
 import { DESIGN_LABELS, type Telescope as TelescopeModel } from './data/telescopes'
 import { DEFAULT_SETTINGS, type SimulatorSettings, type TelescopePreset } from './lib/optics'
 import { decodeSettings, encodeSettings, hasSettingsParams, loadSettings, saveSettings } from './lib/settingsStorage'
 
-type Tab = 'home' | 'simulator' | 'recommender'
+type Tab = 'home' | 'simulator' | 'recommender' | 'tonight'
 
 // same order as the cards on the home page
 const TABS = [
   { id: 'recommender', label: 'Підбір телескопа', icon: Compass },
   { id: 'simulator', label: 'Симулятор окуляра', icon: Eye },
+  { id: 'tonight', label: 'Що видно сьогодні', icon: Moon },
 ] as const
 
 /** The active section lives in the URL hash, so deep links and browser Back work (also on GitHub Pages). */
 const parseHash = (): { tab: Tab; params: URLSearchParams } => {
   const [path, query = ''] = window.location.hash.replace(/^#\/?/, '').split('?')
-  const tab: Tab = path === 'simulator' || path === 'recommender' ? path : 'home'
+  const tab: Tab = path === 'simulator' || path === 'recommender' || path === 'tonight' ? path : 'home'
   return { tab, params: new URLSearchParams(query) }
 }
 
@@ -65,6 +67,12 @@ export default function App() {
     goTo('simulator')
   }
 
+  const openInSimulator = (patch: Partial<SimulatorSettings>) => {
+    setSettings((s) => ({ ...s, ...patch }))
+    setApplied(null)
+    goTo('simulator')
+  }
+
   return (
     <div className="flex h-dvh flex-col">
       <header className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-slate-800 bg-slate-900/60 px-4 py-2">
@@ -101,7 +109,7 @@ export default function App() {
 
       <main className="min-h-0 flex-1 overflow-auto p-4">
         <div id="panel-home" role="tabpanel" aria-labelledby="tab-home" hidden={tab !== 'home'}>
-          <HomePage onOpenSimulator={() => goTo('simulator')} onOpenRecommender={() => goTo('recommender')} />
+          <HomePage onOpenSimulator={() => goTo('simulator')} onOpenRecommender={() => goTo('recommender')} onOpenTonight={() => goTo('tonight')} />
         </div>
 
         <div
@@ -137,6 +145,10 @@ export default function App() {
 
         <div id="panel-recommender" role="tabpanel" aria-labelledby="tab-recommender" hidden={tab !== 'recommender'}>
           <TelescopeRecommender onApply={applyPreset} />
+        </div>
+
+        <div id="panel-tonight" role="tabpanel" aria-labelledby="tab-tonight" hidden={tab !== 'tonight'}>
+          <TonightPage onOpenInSimulator={openInSimulator} />
         </div>
       </main>
     </div>
