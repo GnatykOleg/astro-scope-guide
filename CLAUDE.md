@@ -20,6 +20,7 @@ Vite 8, React 19, TypeScript, Tailwind CSS v4 (плагін `@tailwindcss/vite`,
 - `src/components/ControlsPanel.tsx` — слайдери апертури, фокусу, окуляра, шкали Бортла та розрахункові величини
 - `src/components/EyepieceViewport.tsx` — кругле поле зору (SVG): зорі залежать від граничної величини
 - `src/components/TelescopeRecommender.tsx` — майстер із 4 питань і картки рекомендацій
+- `src/components/TelescopeIllustration.tsx` — SVG-ілюстрації 4 оптичних схем (рефрактор, Ньютон на EQ, Добсон, Максутов); тип схеми — поле `design` у каталозі
 - `src/data/telescopes.ts` — каталог телескопів (оптичні характеристики, оцінки, плюси/мінуси)
 - `src/data/prices.ts` — орієнтовні ціни й дата `PRICES_AS_OF`; оновлювати числа разом з датою
 - `src/lib/recommend.ts` — рушій підбору (бюджет відсікає, решта — зважені бали)

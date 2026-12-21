@@ -1,9 +1,19 @@
 export type Target = 'moon' | 'deep' | 'universal'
 
+export type TelescopeDesign = 'refractor' | 'newtonian' | 'dobsonian' | 'maksutov'
+
+export const DESIGN_LABELS: Record<TelescopeDesign, string> = {
+  refractor: 'Рефрактор на монтировці',
+  newtonian: 'Рефлектор Ньютона на екваторіальному монтуванні',
+  dobsonian: 'Добсон на монтуванні Добсона',
+  maksutov: 'Максутов-Кассегрен',
+}
+
 export interface Telescope {
   id: string
   name: string
   type: string
+  design: TelescopeDesign
   /** Апертура, мм */
   aperture: number
   /** Фокусна відстань, мм */
@@ -29,6 +39,7 @@ export const TELESCOPES: Telescope[] = [
     id: 'refractor-70-700',
     name: 'Рефрактор 70/700',
     type: 'Рефрактор',
+    design: 'refractor',
     aperture: 70,
     focalLength: 700,
     searchQuery: 'телескоп рефрактор 70/700',
@@ -54,6 +65,7 @@ export const TELESCOPES: Telescope[] = [
     id: 'newton-130-650',
     name: 'Рефлектор Ньютона 130/650',
     type: 'Рефлектор Ньютона',
+    design: 'newtonian',
     aperture: 130,
     focalLength: 650,
     searchQuery: 'телескоп рефлектор Ньютона 130/650',
@@ -79,6 +91,7 @@ export const TELESCOPES: Telescope[] = [
     id: 'mak-102-1300',
     name: 'Максутов-Кассегрен 102/1300',
     type: 'Максутов-Кассегрен',
+    design: 'maksutov',
     aperture: 102,
     focalLength: 1300,
     searchQuery: 'телескоп Максутов-Кассегрен 102/1300',
@@ -104,6 +117,7 @@ export const TELESCOPES: Telescope[] = [
     id: 'dobson-200-1200',
     name: 'Добсон 200/1200',
     type: 'Добсон',
+    design: 'dobsonian',
     aperture: 200,
     focalLength: 1200,
     searchQuery: 'телескоп Добсон 200/1200',
@@ -129,6 +143,7 @@ export const TELESCOPES: Telescope[] = [
     id: 'dobson-250-1200',
     name: 'Добсон 250/1200',
     type: 'Добсон',
+    design: 'dobsonian',
     aperture: 250,
     focalLength: 1200,
     searchQuery: 'телескоп Добсон 250/1200',
