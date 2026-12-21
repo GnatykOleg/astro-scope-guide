@@ -1,11 +1,13 @@
 import { SKY_OBJECTS, type SkyObjectId } from '../data/skyObjects'
 import { clamp } from './math'
-import { DEFAULT_SETTINGS, LIMITS, type SimulatorSettings } from './optics'
+import { BARLOW_OPTIONS, DEFAULT_SETTINGS, LIMITS, snapAfov, type SimulatorSettings } from './optics'
 
 type NumericKey = keyof typeof LIMITS
 
 /** Short URL parameter names of the numeric settings. */
-const PARAMS: Record<NumericKey, string> = { aperture: 'ap', focalLength: 'fl', eyepiece: 'ep', bortle: 'b' }
+const PARAMS: Record<NumericKey, string> = { aperture: 'ap', focalLength: 'fl', eyepiece: 'ep', bortle: 'b', seeing: 'se' }
+const AFOV_PARAM = 'af'
+const BARLOW_PARAM = 'bl'
 const OBJECT_PARAM = 'o'
 
 const SETTINGS_KEY = 'asg.settings.v1'
@@ -21,12 +23,14 @@ export interface SavedPreset {
 export const encodeSettings = (s: SimulatorSettings): string => {
   const params = new URLSearchParams()
   for (const key of Object.keys(PARAMS) as NumericKey[]) params.set(PARAMS[key], String(s[key]))
+  params.set(AFOV_PARAM, String(s.afov))
+  params.set(BARLOW_PARAM, String(s.barlow))
   params.set(OBJECT_PARAM, s.objectId)
   return params.toString()
 }
 
 export const hasSettingsParams = (params: URLSearchParams) =>
-  Object.values(PARAMS).some((p) => params.has(p)) || params.has(OBJECT_PARAM)
+  [...Object.values(PARAMS), AFOV_PARAM, BARLOW_PARAM, OBJECT_PARAM].some((p) => params.has(p))
 
 /** Reads settings from URL parameters; missing or invalid values fall back to base. */
 export function decodeSettings(params: URLSearchParams, base: SimulatorSettings = DEFAULT_SETTINGS): SimulatorSettings {
@@ -36,6 +40,10 @@ export function decodeSettings(params: URLSearchParams, base: SimulatorSettings 
     const value = raw === null || raw.trim() === '' ? NaN : Number(raw)
     if (Number.isFinite(value)) next[key] = clamp(Math.round(value), LIMITS[key].min, LIMITS[key].max)
   }
+  const afov = Number(params.get(AFOV_PARAM))
+  if (params.get(AFOV_PARAM) && Number.isFinite(afov)) next.afov = snapAfov(afov)
+  const barlow = Number(params.get(BARLOW_PARAM))
+  if ((BARLOW_OPTIONS as readonly number[]).includes(barlow)) next.barlow = barlow
   const object = params.get(OBJECT_PARAM)
   if (object && SKY_OBJECTS.some((o) => o.id === object)) next.objectId = object as SkyObjectId
   return next
@@ -61,10 +69,7 @@ function write(key: string, value: unknown) {
 export function loadSettings(): SimulatorSettings | null {
   const stored = read<Record<string, unknown>>(SETTINGS_KEY)
   if (!stored) return null
-  const params = new URLSearchParams()
-  for (const key of Object.keys(PARAMS) as NumericKey[]) params.set(PARAMS[key], String(stored[key]))
-  params.set(OBJECT_PARAM, String(stored.objectId))
-  return decodeSettings(params)
+  return decodeSettings(new URLSearchParams(encodeSettings(stored as unknown as SimulatorSettings)))
 }
 
 export const saveSettings = (s: SimulatorSettings) => write(SETTINGS_KEY, s)

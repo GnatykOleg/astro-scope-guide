@@ -6,7 +6,11 @@ import { InfoTip } from './InfoTip'
 import { SavedPresets } from './SavedPresets'
 import { CATEGORY_LABELS, SKY_OBJECTS, getSkyObject, type ObjectCategory } from '../data/skyObjects'
 import {
+  BARLOW_OPTIONS,
   BORTLE_LABELS,
+  dawesLimit,
+  EYEPIECE_TYPES,
+  SEEING_LABELS,
   exitPupil,
   focalRatio,
   LIMITS,
@@ -123,6 +127,48 @@ function Slider({ label, term, value, unit, min, max, step = 1, hint, onChange }
   )
 }
 
+function Segmented({
+  label,
+  term,
+  options,
+  value,
+  hint,
+  onChange,
+}: {
+  label: string
+  term: GlossaryKey
+  options: { value: number; text: string; title?: string }[]
+  value: number
+  hint?: string
+  onChange: (value: number) => void
+}) {
+  return (
+    <div>
+      <div className="mb-1.5 flex items-center justify-between text-sm text-slate-300">
+        <span className="flex items-center gap-1.5">
+          {label}
+          <InfoTip term={term} />
+        </span>
+        {hint && <span className="text-xs text-slate-400">{hint}</span>}
+      </div>
+      <div role="group" aria-label={label} className="flex gap-1 rounded-lg bg-slate-950/60 p-1">
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            title={o.title}
+            aria-pressed={value === o.value}
+            onClick={() => onChange(o.value)}
+            className={`flex-1 rounded-md px-2 py-1 text-sm transition ${value === o.value ? 'bg-indigo-500/20 text-indigo-200' : 'text-slate-400 hover:text-slate-200'}`}
+          >
+            {o.text}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function Stat({ label, value, term }: { label: string; value: string; term: GlossaryKey }) {
   return (
     <div className="rounded-lg bg-slate-950/60 px-2.5 py-1.5">
@@ -221,6 +267,31 @@ export function ControlsPanel({ settings, onChange }: Props) {
       <Slider label="Апертура телескопа" term="aperture" value={settings.aperture} unit="мм" {...LIMITS.aperture} onChange={set('aperture')} />
       <Slider label="Фокус телескопа" term="focalLength" value={settings.focalLength} unit="мм" {...LIMITS.focalLength} onChange={set('focalLength')} />
       <Slider label="Фокус окуляра" term="eyepiece" value={settings.eyepiece} unit="мм" {...LIMITS.eyepiece} onChange={set('eyepiece')} />
+      <div>
+        <div className="mb-1.5 flex items-center gap-1.5 text-sm text-slate-300">
+          <label htmlFor="afov">Тип окуляра</label>
+          <InfoTip term="afov" />
+        </div>
+        <select
+          id="afov"
+          value={settings.afov}
+          onChange={(e) => onChange({ ...settings, afov: Number(e.target.value) })}
+          className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-200 focus:border-indigo-400 focus:outline-none"
+        >
+          {EYEPIECE_TYPES.map((t) => (
+            <option key={t.afov} value={t.afov}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <Segmented
+        label="Лінза Барлоу"
+        term="barlow"
+        options={BARLOW_OPTIONS.map((b) => ({ value: b, text: b === 1 ? 'Без' : `${b}×` }))}
+        value={settings.barlow}
+        onChange={set('barlow')}
+      />
       <Slider
         label="Шкала Бортла"
         term="bortle"
@@ -228,6 +299,15 @@ export function ControlsPanel({ settings, onChange }: Props) {
         {...LIMITS.bortle}
         hint={BORTLE_LABELS[settings.bortle - 1]}
         onChange={set('bortle')}
+      />
+
+      <Segmented
+        label="Сінг (атмосфера)"
+        term="seeing"
+        options={SEEING_LABELS.map((text, i) => ({ value: i + 1, text: String(i + 1), title: text }))}
+        value={settings.seeing}
+        hint={SEEING_LABELS[settings.seeing - 1]}
+        onChange={set('seeing')}
       />
 
       <div>
@@ -238,6 +318,7 @@ export function ControlsPanel({ settings, onChange }: Props) {
           <Stat term="trueFov" label="Справжнє поле" value={`${trueFov(settings).toFixed(2)}°`} />
           <Stat term="exitPupil" label="Вихідна зіниця" value={`${exitPupil(settings).toFixed(1)} мм`} />
           <Stat term="limitingMag" label="Гранична величина" value={`${limitingMagnitude(settings.aperture, settings.bortle).toFixed(1)} m`} />
+          <Stat term="dawes" label="Межа Доуза" value={`${dawesLimit(settings.aperture).toFixed(2)}″`} />
           <Stat term="maxUseful" label="Макс. корисне" value={`${maxUsefulMagnification(settings.aperture)}×`} />
         </div>
         {mag > maxUsefulMagnification(settings.aperture) && (

@@ -116,7 +116,7 @@ function ResultCard({
           Фокус {t.focalLength} мм <InfoTip term="focalLength" />
         </Chip>
         <Chip>
-          f/{focalRatio(t).toFixed(1)} <InfoTip term="fRatio" />
+          f/{focalRatio({ ...t, barlow: 1 }).toFixed(1)} <InfoTip term="fRatio" />
         </Chip>
         <Chip>{t.type}</Chip>
       </div>

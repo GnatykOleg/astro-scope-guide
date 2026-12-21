@@ -81,7 +81,10 @@ test('over-magnification warning', async ({ page }) => {
 })
 
 test('info tip opens, explains the term and closes on Esc', async ({ page }) => {
-  await page.getByRole('button', { name: 'Що таке: Шкала Бортла' }).focus()
+  const trigger = page.getByRole('button', { name: 'Що таке: Шкала Бортла' })
+  // focusing an off-screen icon scrolls the panel, and scrolling closes the tip
+  await trigger.scrollIntoViewIfNeeded()
+  await trigger.focus()
   const tip = page.getByRole('tooltip')
   await expect(tip).toContainText('світлового забруднення')
   await page.keyboard.press('Escape')
@@ -162,7 +165,7 @@ test.describe('shareable state', () => {
     await page.goto('/#/simulator?ap=200&fl=1200&ep=10&b=3&o=m31')
     await expect(page.getByRole('textbox', { name: /Апертура/ })).toHaveValue('200')
     await expect(page.getByRole('textbox', { name: /Бортл/ })).toHaveValue('3')
-    await expect(page).toHaveURL(/ap=200&fl=1200&ep=10&b=3&o=m31/)
+    await expect(page).toHaveURL(/ap=200&fl=1200&ep=10&b=3.*o=m31/)
   })
 
   test('settings persist across reload', async ({ page }) => {
@@ -201,4 +204,23 @@ test('quiz answers persist across reload', async ({ page }) => {
   await page.getByRole('button', { name: /Приватний двір/ }).click()
   await page.reload()
   await expect(page.getByRole('button', { name: /Універсальний/ })).toBeVisible()
+})
+
+test('Barlow lens doubles magnification and the new stats are shown', async ({ page }) => {
+  await page.goto('/#/simulator?ap=130&fl=650&ep=25&af=52&bl=1')
+  await expect(page.getByText('26×', { exact: true })).toBeVisible()
+  await expect(page.getByText('Межа Доуза')).toBeVisible()
+  await page.getByRole('group', { name: 'Лінза Барлоу' }).getByRole('button', { name: '2×' }).click()
+  await expect(page.getByText('52×', { exact: true })).toBeVisible()
+  await expect(page).toHaveURL(/bl=2/)
+})
+
+test('eyepiece type and seeing change the sky', async ({ page }) => {
+  await page.goto('/#/simulator?o=jupiter&ap=200&fl=1500&ep=5')
+  await expect(page.locator('canvas')).toBeVisible()
+  const before = await canvasHash(page)
+  await page.getByRole('group', { name: 'Сінг (атмосфера)' }).getByRole('button', { name: '5' }).click()
+  await expect.poll(() => canvasHash(page)).not.toBe(before)
+  await page.getByLabel('Тип окуляра').selectOption('82')
+  await expect(page).toHaveURL(/af=82/)
 })
