@@ -363,12 +363,12 @@ export function drawSky(
       break
     case 'm31': {
       const v = visibility(sb ?? 13, s)
-      drawPhoto(ctx, images.m31, photo?.widthArcmin ?? 285, pxAm, c, { alpha: v, look: 'grayscale(0.8) brightness(0.9)', blurPx })
+      drawPhoto(ctx, images.m31, photo?.widthArcmin ?? 180, pxAm, c, { alpha: v, look: 'grayscale(0.8) brightness(0.9)', blurPx, feather: 'edges' })
       break
     }
     case 'm42': {
       const v = visibility(sb ?? 11, s)
-      drawPhoto(ctx, images.m42, photo?.widthArcmin ?? 15, pxAm, c, { alpha: v * 0.9, look: 'grayscale(0.75) brightness(0.9)', blurPx, feather: true })
+      drawPhoto(ctx, images.m42, photo?.widthArcmin ?? 30, pxAm, c, { alpha: v * 0.9, look: 'grayscale(0.75) brightness(0.9)', blurPx, feather: true })
       break
     }
     case 'm13': {
@@ -379,7 +379,7 @@ export function drawSky(
     }
     case 'm45': {
       const v = visibility(sb ?? 11.6, s)
-      drawPhoto(ctx, images.m45, photo?.widthArcmin ?? 125, pxAm, c, { alpha: v * 0.9, look: 'grayscale(0.8) contrast(1.5) brightness(0.9)', blurPx, feather: 'edges' })
+      drawPhoto(ctx, images.m45, photo?.widthArcmin ?? 82, pxAm, c, { alpha: v * 0.9, look: 'grayscale(0.8) contrast(1.5) brightness(0.9)', blurPx, feather: 'edges' })
       break
     }
     case 'dc': {
@@ -389,7 +389,7 @@ export function drawSky(
     }
     case 'm57': {
       const v = visibility(sb ?? 9, s)
-      drawPhoto(ctx, images.m57, photo?.widthArcmin ?? 3.4, pxAm, c, { alpha: v * 0.9, look: 'grayscale(0.8) brightness(0.9)', blurPx, feather: true })
+      drawPhoto(ctx, images.m57, photo?.widthArcmin ?? 2.3, pxAm, c, { alpha: v * 0.9, look: 'grayscale(0.8) brightness(0.9)', blurPx, feather: true })
       break
     }
     default:

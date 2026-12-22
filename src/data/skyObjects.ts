@@ -5,7 +5,11 @@ export type SkyObjectId = 'starfield' | 'moon' | 'jupiter' | 'saturn' | 'm31' | 
 
 export interface SkyImage {
   src: string
-  /** Angular width of the photo, arcminutes (sets its scale in the field) */
+  /**
+   * Angular width of the photo, arcminutes (sets its scale in the field). Checked against known
+   * separations: M31-M32 (24'), Alcyone-Electra (36'), Double Cluster (28'), M42 (30' mosaic per its
+   * source page), M13 (3.3' per its source page), M57 bright ring (1.4' major axis).
+   */
   widthArcmin: number
   author: string
   license: string
@@ -76,7 +80,7 @@ export const SKY_OBJECTS: SkyObject[] = [
     magnitude: 3.4,
     surfaceBrightness: 13.3,
     note: 'Галактика, 190′ × 60′.',
-    image: { src: asset('sky/m31.webp'), widthArcmin: 285, author: 'Adam Evans', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0', page: 'https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_(with_h-alpha).jpg' },
+    image: { src: asset('sky/m31.webp'), widthArcmin: 180, author: 'Adam Evans', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0', page: 'https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_(with_h-alpha).jpg' },
   },
   {
     id: 'm42',
@@ -86,7 +90,7 @@ export const SKY_OBJECTS: SkyObject[] = [
     magnitude: 4,
     surfaceBrightness: 11.1,
     note: 'Емісійна туманність, ≈ 65′.',
-    image: { src: asset('sky/m42.webp'), widthArcmin: 15, author: 'NASA, ESA, M. Robberto (STScI/ESA) and the HST Orion Treasury Project Team', license: 'Public domain', licenseUrl: null, page: 'https://commons.wikimedia.org/wiki/File:Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg' },
+    image: { src: asset('sky/m42.webp'), widthArcmin: 30, author: 'NASA, ESA, M. Robberto (STScI/ESA) and the HST Orion Treasury Project Team', license: 'Public domain', licenseUrl: null, page: 'https://commons.wikimedia.org/wiki/File:Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg' },
   },
   {
     id: 'm13',
@@ -106,7 +110,7 @@ export const SKY_OBJECTS: SkyObject[] = [
     magnitude: 1.6,
     surfaceBrightness: 11.6,
     note: 'Розсіяне скупчення з відбивною туманністю, ≈ 110′ — потрібне широке поле.',
-    image: { src: asset('sky/m45.webp'), widthArcmin: 125, author: 'NASA, ESA, AURA/Caltech, Palomar Observatory', license: 'Public domain', licenseUrl: null, page: 'https://commons.wikimedia.org/wiki/File:Pleiades_large.jpg' },
+    image: { src: asset('sky/m45.webp'), widthArcmin: 82, author: 'NASA, ESA, AURA/Caltech, Palomar Observatory', license: 'Public domain', licenseUrl: null, page: 'https://commons.wikimedia.org/wiki/File:Pleiades_large.jpg' },
   },
   {
     id: 'dc',
@@ -126,7 +130,7 @@ export const SKY_OBJECTS: SkyObject[] = [
     magnitude: 8.8,
     surfaceBrightness: 9,
     note: 'Планетарна туманність, ≈ 86″ × 62″ — потрібне велике збільшення.',
-    image: { src: asset('sky/m57.webp'), widthArcmin: 3.4, author: 'The Hubble Heritage Team (AURA/STScI/NASA)', license: 'Public domain', licenseUrl: null, page: 'https://commons.wikimedia.org/wiki/File:M57_The_Ring_Nebula.JPG' },
+    image: { src: asset('sky/m57.webp'), widthArcmin: 2.3, author: 'The Hubble Heritage Team (AURA/STScI/NASA)', license: 'Public domain', licenseUrl: null, page: 'https://commons.wikimedia.org/wiki/File:M57_The_Ring_Nebula.JPG' },
   },
 ]
 
