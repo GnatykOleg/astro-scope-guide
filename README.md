@@ -51,7 +51,3 @@ All photos come from Wikimedia Commons under free licenses only (CC0, CC BY, CC 
 ## Deployment
 
 Pushes to `main` run lint, unit tests and Playwright, then deploy to GitHub Pages. Pull requests run the checks only. The Vite `base` is set to `/astro-scope-guide/` when `GITHUB_ACTIONS` is defined.
-
-## License
-
-The code is released under the [MIT License](LICENSE). The photos in `public/sky/` and `public/telescopes/` are not covered by it: each keeps its own free license from Wikimedia Commons (see the sources page in the app).
