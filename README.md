@@ -4,6 +4,10 @@ A beginner's guide to amateur astronomy: pick a first telescope, see what its ey
 
 Live site: <https://gnatykoleg.github.io/astro-scope-guide/>
 
+![Eyepiece simulator: the Pleiades in a 130 mm telescope](docs/simulator.png)
+
+![Telescope finder: recommendation card](docs/recommender.png)
+
 ## Features
 
 - **Telescope finder.** A three-question wizard (location, target, setup complexity) that recommends one or two telescopes (best pick and an alternative; “no collimation” excludes Newtonians and Dobsonians, “ready to tinker” favours larger apertures) from a catalog of nine, with photos, pros and cons, weight, a "what to buy extra" list, reasons why the other models were not chosen, and a side-by-side comparison of any two telescopes.
