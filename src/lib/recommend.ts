@@ -130,9 +130,17 @@ const rankAll = (answers: Answers) =>
 
 type Scored = ReturnType<typeof rankAll>
 
-const isPicked = (scored: Scored, index: number) => index < 2 && scored[index].score >= scored[0].score * 0.8
+const MAX_PICKS = 3
+const PICK_THRESHOLD = 0.8
 
-const isShown = (scored: Scored, index: number) => isPicked(scored, index)
+/** Someone ready to tinker is never offered a telescope that needs no tinkering at all. */
+const isEligible = (t: Telescope, ease: EaseId) => ease === 'easy' || needsCollimation(t)
+
+/** The telescopes to recommend: the best ones within reach of the top score. */
+function pickTop(scored: Scored, answers: Answers): Scored {
+  const pool = scored.filter(({ t }) => isEligible(t, answers.ease))
+  return pool.slice(0, MAX_PICKS).filter(({ score }) => score >= pool[0].score * PICK_THRESHOLD)
+}
 
 export interface Rejection {
   telescope: Telescope
@@ -146,6 +154,7 @@ function rejectionReason(t: Telescope, best: Telescope, a: Answers, match: numbe
   if (a.target === 'deep' && t.ratings.deepSky <= 2) return tr('Для галактик і туманностей замало апертури чи надто довгий фокус.')
   if (a.target === 'moon' && t.ratings.planetary <= 3) return tr('На Місяці й планетах поступається варіантам із вищим контрастом.')
   if (a.ease === 'easy' && needsCollimation(t)) return tr('Потребує юстування або налаштування, а ви хочете «дістав і дивись».')
+  if (a.ease === 'tinker' && !needsCollimation(t)) return tr('Ви готові налаштовувати, а дзеркальні телескопи дають більше світла за ті самі зусилля.')
   if (t.aperture < best.aperture * 0.8) return tr('Менша апертура ({a} мм проти {b} мм): менше світла й деталей.', { a: t.aperture, b: best.aperture })
   return tr('За сукупністю ваших відповідей трохи поступається ({match}% проти {best}%).', { match, best: bestMatch })
 }
@@ -153,10 +162,12 @@ function rejectionReason(t: Telescope, best: Telescope, a: Answers, match: numbe
 /** Telescopes that were not recommended, with the reason for each. */
 export function explainRejected(answers: Answers): Rejection[] {
   const scored = rankAll(answers)
-  const best = scored[0]
+  const picked = pickTop(scored, answers)
+  const shown = new Set(picked.map(({ t }) => t.id))
+  const best = picked[0]
   const bestMatch = Math.round((best.score / MAX_SCORE) * 100)
   return scored
-    .filter((_, i) => !isShown(scored, i))
+    .filter(({ t }) => !shown.has(t.id))
     .map(({ t, score }) => {
       const match = Math.min(99, Math.round((score / MAX_SCORE) * 100))
       return { telescope: t, match, reason: rejectionReason(t, best.t, answers, match, bestMatch) }
@@ -168,7 +179,7 @@ export function recommend(answers: Answers): Recommendation[] {
 
   const scored = rankAll(answers)
 
-  const picks = scored.filter((_, i) => isPicked(scored, i)).map((s, i) => ({ ...s, role: (i === 0 ? 'best' : 'alternative') as RecommendationRole }))
+  const picks = pickTop(scored, answers).map((s, i) => ({ ...s, role: (i === 0 ? 'best' : 'alternative') as RecommendationRole }))
 
   return picks.map(({ t, score, role }) => ({
     role,

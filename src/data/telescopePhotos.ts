@@ -185,4 +185,24 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
       page: 'https://commons.wikimedia.org/wiki/File:MC_MTO-11CA_astronomical_telescope.jpg',
     },
   ],
+  sct: [
+    {
+      src: asset('telescopes/sct.webp'),
+      alt: 'Шмідт-Кассегрен 8 дюймів на вилчастій монтировці у саду',
+      caption: 'Шмідт-Кассегрен 8″ на вилчастій монтировці',
+      author: 'Opoterser',
+      license: 'CC BY 3.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/3.0',
+      page: 'https://commons.wikimedia.org/wiki/File:C8_smaller.jpg',
+    },
+    {
+      src: asset('telescopes/sct-2.webp'),
+      alt: 'Шмідт-Кассегрен із автонаведенням на екваторіальній монтировці в полі',
+      caption: 'Шмідт-Кассегрен з автонаведенням на екваторіальній монтировці',
+      author: 'Kapege.de',
+      license: 'CC BY-SA 3.0',
+      licenseUrl: BY_SA_3,
+      page: 'https://commons.wikimedia.org/wiki/File:Goto-teleskop.jpg',
+    },
+  ],
 }

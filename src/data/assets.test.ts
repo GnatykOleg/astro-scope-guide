@@ -51,7 +51,7 @@ describe('photo assets and credits', () => {
   })
 
   it('only free licenses are used', () => {
-    const free = /^(CC0|CC BY( 2\.0| 2\.5)?|CC BY-SA( 3\.0| 4\.0)?|Public domain)$/
+    const free = /^(CC0|CC BY( 2\.0| 2\.5| 3\.0)?|CC BY-SA( 3\.0| 4\.0)?|Public domain)$/
     for (const c of credits) expect(c.license, c.id).toMatch(free)
   })
 
