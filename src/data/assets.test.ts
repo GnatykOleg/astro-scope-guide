@@ -40,7 +40,7 @@ describe('photo assets and credits', () => {
   it('photos stay within a sensible size budget', () => {
     for (const c of credits) expect(statSync(toFile(c.src)).size, c.id).toBeLessThan(300 * 1024)
     const total = credits.reduce((sum, c) => sum + statSync(toFile(c.src)).size, 0)
-    expect(total).toBeLessThan(1.6 * 1024 * 1024)
+    expect(total).toBeLessThan(1.8 * 1024 * 1024)
   })
 
   it('every photo has a license and a Wikimedia Commons page', () => {

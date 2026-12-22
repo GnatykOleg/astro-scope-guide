@@ -43,6 +43,15 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
       licenseUrl: 'https://creativecommons.org/licenses/by/2.0',
       page: 'https://commons.wikimedia.org/wiki/File:90mm_Apochromatic_Refractor_on_NEQ6_Pro_German_Equatorial_mount.jpg',
     },
+    {
+      src: asset('telescopes/refractor-3.webp'),
+      alt: 'Компактний рефрактор на азимутальній монтировці',
+      caption: 'Малий рефрактор на легкому штативі',
+      author: 'Kosebamse',
+      license: 'CC BY-SA 3.0',
+      licenseUrl: BY_SA_3,
+      page: 'https://commons.wikimedia.org/wiki/File:SmallAltAzMount.jpg',
+    },
   ],
   newtonian: [
     {
@@ -62,6 +71,15 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
       license: 'CC BY-SA 3.0',
       licenseUrl: BY_SA_3,
       page: 'https://commons.wikimedia.org/wiki/File:Newton-Reflektor_4.5_inch.jpg',
+    },
+    {
+      src: asset('telescopes/newtonian-3.webp'),
+      alt: 'Саморобний рефлектор Ньютона 150 мм на синій опорі',
+      caption: 'Саморобний рефлектор 150 мм на простій опорі',
+      author: 'Gil-Estel',
+      license: 'CC BY 2.5',
+      licenseUrl: 'https://creativecommons.org/licenses/by/2.5',
+      page: 'https://commons.wikimedia.org/wiki/File:150mm_Texereau_telescope_n1.jpg',
     },
   ],
   dobsonian: [
@@ -101,6 +119,24 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
       licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0',
       page: 'https://commons.wikimedia.org/wiki/File:20%22_Obsession.jpg',
     },
+    {
+      src: asset('telescopes/dobsonian-5.webp'),
+      alt: 'Добсон 16 дюймів із ферменною трубою на колесах',
+      caption: 'Добсон 16″: ферменна труба й колеса для перенесення',
+      author: 'Rob Teeter',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: BY_SA_4,
+      page: 'https://commons.wikimedia.org/wiki/File:Teeter_16_inch_telescope.jpeg',
+    },
+    {
+      src: asset('telescopes/dobsonian-6.webp'),
+      alt: 'Розбірний ферменний Добсон на килимку в пустелі',
+      caption: 'Розбірний ферменний Добсон у польових умовах',
+      author: 'Andrew Cooper',
+      license: 'CC BY-SA 3.0',
+      licenseUrl: BY_SA_3,
+      page: 'https://commons.wikimedia.org/wiki/File:Dobsonian45cm.jpg',
+    },
   ],
   maksutov: [
     {
@@ -129,6 +165,24 @@ export const TELESCOPE_PHOTOS: Record<TelescopeDesign, TelescopePhoto[]> = {
       license: 'CC BY 2.5',
       licenseUrl: 'https://creativecommons.org/licenses/by/2.5',
       page: 'https://commons.wikimedia.org/wiki/File:Maksutov-Cassegrain_Intes_M703_mounted.jpg',
+    },
+    {
+      src: asset('telescopes/maksutov-4.webp'),
+      alt: 'Максутов Questar на столику біля валізи з аксесуарами',
+      caption: 'Класичний Questar 3,5″ — компактний Максутов-Кассегрен',
+      author: 'Hmaag',
+      license: 'CC BY-SA 3.0',
+      licenseUrl: BY_SA_3,
+      page: 'https://commons.wikimedia.org/wiki/File:Questar.JPG',
+    },
+    {
+      src: asset('telescopes/maksutov-5.webp'),
+      alt: 'Максутов МТО-11СА на штативі',
+      caption: 'Максутов 110 мм (МТО-11СА) на штативі',
+      author: 'Sönke Kraft aka Arnulf zu Linden',
+      license: 'CC BY-SA 3.0',
+      licenseUrl: BY_SA_3,
+      page: 'https://commons.wikimedia.org/wiki/File:MC_MTO-11CA_astronomical_telescope.jpg',
     },
   ],
 }

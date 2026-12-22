@@ -63,6 +63,8 @@ function easeScore(t: Telescope, ease: EaseId): number {
 
 /** «Grab and look» means no collimation at all, so mirrors that need it fall far behind. */
 const COLLIMATION_PENALTY = 0.55
+/** Someone ready to tinker wants the extra aperture that mirrors give, so telescopes without collimation fall behind. */
+const NO_TINKER_PENALTY = 0.7
 /** A tinkerer wants power: telescopes under 100 mm of aperture are rarely what they are after. */
 const SMALL_FOR_TINKER_PENALTY = 0.85
 
@@ -122,7 +124,8 @@ const rankAll = (answers: Answers) =>
       targetScore(t, answers.target, answers.ease) * 3 + locationScore(t, answers.location) * 2 + easeScore(t, answers.ease) * 2
     const noCollimation = answers.ease === 'easy' && needsCollimation(t) ? COLLIMATION_PENALTY : 1
     const small = answers.ease === 'tinker' && t.aperture < 100 ? SMALL_FOR_TINKER_PENALTY : 1
-    return { t, score: raw * practicality(t, answers.location) * noCollimation * small }
+    const simple = answers.ease === 'tinker' && !needsCollimation(t) ? NO_TINKER_PENALTY : 1
+    return { t, score: raw * practicality(t, answers.location) * noCollimation * small * simple }
   }).sort((x, y) => y.score - x.score)
 
 type Scored = ReturnType<typeof rankAll>
