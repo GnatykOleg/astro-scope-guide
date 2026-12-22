@@ -148,13 +148,13 @@ type Combo = `${LocationId}/${Target}/${EaseId}`
 /** The full expected matrix: any change to the scoring that moves a pick must be a conscious decision. */
 const EXPECTED: Record<Combo, string[]> = {
   'balcony/moon/easy': ['mak-102-1300', 'refractor-ed-80-600'],
-  'balcony/moon/tinker': ['mak-102-1300', 'mak-127-1500'],
+  'balcony/moon/tinker': ['newton-150-750', 'dobson-150-750'],
   'balcony/deep/easy': ['refractor-ed-80-600', 'mak-102-1300'],
   'balcony/deep/tinker': ['newton-150-750', 'dobson-150-750'],
   'balcony/universal/easy': ['mak-102-1300', 'refractor-ed-80-600'],
-  'balcony/universal/tinker': ['mak-102-1300', 'mak-127-1500'],
+  'balcony/universal/tinker': ['newton-150-750', 'dobson-150-750'],
   'yard/moon/easy': ['mak-102-1300', 'mak-127-1500'],
-  'yard/moon/tinker': ['dobson-200-1200', 'mak-127-1500'],
+  'yard/moon/tinker': ['dobson-200-1200', 'dobson-250-1200'],
   'yard/deep/easy': ['refractor-ed-80-600', 'mak-102-1300'],
   'yard/deep/tinker': ['dobson-200-1200', 'dobson-250-1200'],
   'yard/universal/easy': ['mak-102-1300', 'refractor-ed-80-600'],
@@ -190,6 +190,12 @@ describe('recommendation matrix', () => {
           expect(r.telescope.design, `${location}/${target}`).not.toBe('refractor')
         }
       }
+    }
+  })
+
+  it('only recommends telescopes that need collimation to someone ready to tinker', () => {
+    for (const a of allAnswers.filter((x) => x.ease === 'tinker')) {
+      for (const r of recommend(a)) expect(needsCollimation(r.telescope), JSON.stringify(a)).toBe(true)
     }
   })
 

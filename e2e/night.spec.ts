@@ -62,6 +62,6 @@ test('sources page credits every photo and library', async ({ page }) => {
   const sky = skyHeading.locator('xpath=..').getByRole('listitem')
   expect(await sky.count()).toBe(9)
   const tele = page.getByRole('heading', { name: 'Фото телескопів' }).locator('xpath=..').getByRole('listitem')
-  expect(await tele.count()).toBe(11)
+  expect(await tele.count()).toBe(17)
   await expect(page.getByRole('link', { name: 'astronomy-engine' })).toBeVisible()
 })
