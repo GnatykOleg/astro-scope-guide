@@ -9,6 +9,9 @@ export const DESIGN_LABELS: Record<TelescopeDesign, string> = {
   maksutov: 'Максутов-Кассегрен',
 }
 
+/** Newtonian-type mirrors drift out of alignment and need collimation now and then. */
+export const needsCollimation = (t: Pick<Telescope, 'design'>) => t.design === 'newtonian' || t.design === 'dobsonian'
+
 export interface Telescope {
   id: string
   name: string

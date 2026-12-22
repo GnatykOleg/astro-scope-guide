@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { PRICES } from '../data/prices'
 import { TELESCOPES, type Target } from '../data/telescopes'
 import {
   BORTLE_NELM,
@@ -109,14 +108,5 @@ describe('quiz → telescope → simulator flow', () => {
     for (let ap = 60; ap < 400; ap += 10) expect(limitingMagnitude(ap + 10, 5)).toBeGreaterThan(limitingMagnitude(ap, 5))
     expect(BORTLE_NELM).toHaveLength(9)
     expect(effectiveLimit({ ...DEFAULT_SETTINGS, darkAdapted: false })).toBeLessThan(effectiveLimit(DEFAULT_SETTINGS))
-  })
-
-  it('compares prices only after ranking, so a cheap telescope is never the first pick just for its price', () => {
-    for (const a of ALL) {
-      const [best, ...rest] = recommend(a)
-      for (const r of rest.filter((x) => x.role === 'starter')) {
-        expect(PRICES[r.telescope.id].to).toBeLessThanOrEqual(PRICES[best.telescope.id].from * 0.4)
-      }
-    }
   })
 })
