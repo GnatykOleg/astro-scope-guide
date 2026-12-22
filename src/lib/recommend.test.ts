@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PRICES } from '../data/prices'
-import { TELESCOPES, type Target } from '../data/telescopes'
+import { TELESCOPES, needsCollimation, type Target } from '../data/telescopes'
 import { explainRejected, recommend, type Answers, type EaseId, type LocationId } from './recommend'
 
 const LOCATIONS: LocationId[] = ['balcony', 'yard', 'car']
@@ -62,14 +61,6 @@ describe('recommend', () => {
 })
 
 describe('catalog data', () => {
-  it('has a price for every telescope', () => {
-    for (const t of TELESCOPES) {
-      const p = PRICES[t.id]
-      expect(p, t.id).toBeDefined()
-      expect(p.from).toBeLessThan(p.to)
-    }
-  })
-
   it('has unique ids and sane optics', () => {
     expect(new Set(TELESCOPES.map((t) => t.id)).size).toBe(TELESCOPES.length)
     for (const t of TELESCOPES) {
@@ -80,10 +71,9 @@ describe('catalog data', () => {
 })
 
 describe('catalog data', () => {
-  it('has unique ids, prices, weight and extras for every telescope', () => {
+  it('has unique ids, weight and extras for every telescope', () => {
     expect(new Set(TELESCOPES.map((t) => t.id)).size).toBe(TELESCOPES.length)
     for (const t of TELESCOPES) {
-      expect(PRICES[t.id], t.id).toBeDefined()
       expect(t.weightKg, t.id).toBeGreaterThan(0)
       expect(t.lengthCm, t.id).toBeGreaterThan(0)
       expect(t.extras.length, t.id).toBeGreaterThanOrEqual(2)
@@ -120,26 +110,130 @@ describe('practical recommendations', () => {
     }
   })
 
-  it('prefers a planetary scope over a Dobsonian for the Moon even when tinkering is fine', () => {
-    const [best] = recommend({ location: 'yard', target: 'moon', ease: 'tinker' })
-    expect(best.telescope.ratings.planetary).toBe(5)
+  it('offers no collimation-needing alternative in easy mode', () => {
+    for (const location of LOCATIONS) {
+      for (const target of TARGETS) {
+        const result = recommend({ location, target, ease: 'easy' })
+        for (const r of result) expect(needsCollimation(r.telescope), `${location}/${target}`).toBe(false)
+      }
+    }
   })
 
-  it('adds a much cheaper starter when the best pick is expensive, never as the best', () => {
-    const result = recommend({ location: 'car', target: 'deep', ease: 'tinker' })
-    const starter = result.find((r) => r.role === 'starter')
-    expect(starter).toBeDefined()
-    expect(PRICES[starter!.telescope.id].to).toBeLessThanOrEqual(PRICES[result[0].telescope.id].from * 0.4)
-    expect(result[0].role).toBe('best')
+  it('changes the first pick between easy and tinker for the dark-sky and deep-sky cases', () => {
+    for (const location of ['yard', 'car'] as LocationId[]) {
+      const easy = recommend({ location, target: 'deep', ease: 'easy' })[0].telescope.id
+      const tinker = recommend({ location, target: 'deep', ease: 'tinker' })[0].telescope.id
+      expect(easy, location).not.toBe(tinker)
+    }
   })
 
-  it('does not add a starter when the best pick is already cheap', () => {
-    const cheap = allAnswers.map((a) => recommend(a)).filter((r) => PRICES[r[0].telescope.id].from < 250)
-    for (const r of cheap) expect(r.some((x) => x.role === 'starter')).toBe(false)
+  it('picks a larger aperture when the user is happy to tinker', () => {
+    const easy = recommend({ location: 'car', target: 'deep', ease: 'easy' })[0].telescope.aperture
+    const tinker = recommend({ location: 'car', target: 'deep', ease: 'tinker' })[0].telescope.aperture
+    expect(tinker).toBeGreaterThan(easy)
   })
 
-  it('shows the cheapest refractor as a starter for some answers', () => {
-    const ids = allAnswers.flatMap((a) => recommend(a).filter((r) => r.role === 'starter').map((r) => r.telescope.id))
-    expect(ids).toContain('refractor-70-700')
+  it('never claims "no collimation needed" for a Newtonian or Dobsonian', () => {
+    for (const a of allAnswers) {
+      for (const r of recommend(a)) {
+        const text = r.reasons.join(' ')
+        if (needsCollimation(r.telescope)) expect(text).not.toMatch(/не потребує юстування/)
+      }
+    }
+  })
+})
+
+type Combo = `${LocationId}/${Target}/${EaseId}`
+
+/** The full expected matrix: any change to the scoring that moves a pick must be a conscious decision. */
+const EXPECTED: Record<Combo, string[]> = {
+  'balcony/moon/easy': ['mak-102-1300', 'refractor-ed-80-600'],
+  'balcony/moon/tinker': ['mak-102-1300', 'mak-127-1500'],
+  'balcony/deep/easy': ['refractor-ed-80-600', 'mak-102-1300'],
+  'balcony/deep/tinker': ['newton-150-750', 'dobson-150-750'],
+  'balcony/universal/easy': ['mak-102-1300', 'refractor-ed-80-600'],
+  'balcony/universal/tinker': ['mak-102-1300', 'mak-127-1500'],
+  'yard/moon/easy': ['mak-102-1300', 'mak-127-1500'],
+  'yard/moon/tinker': ['dobson-200-1200', 'mak-127-1500'],
+  'yard/deep/easy': ['refractor-ed-80-600', 'mak-102-1300'],
+  'yard/deep/tinker': ['dobson-200-1200', 'dobson-250-1200'],
+  'yard/universal/easy': ['mak-102-1300', 'refractor-ed-80-600'],
+  'yard/universal/tinker': ['dobson-200-1200', 'dobson-250-1200'],
+  'car/moon/easy': ['mak-102-1300', 'mak-127-1500'],
+  'car/moon/tinker': ['dobson-250-1200', 'dobson-200-1200'],
+  'car/deep/easy': ['refractor-ed-80-600', 'mak-102-1300'],
+  'car/deep/tinker': ['dobson-250-1200', 'dobson-200-1200'],
+  'car/universal/easy': ['mak-102-1300', 'mak-127-1500'],
+  'car/universal/tinker': ['dobson-250-1200', 'dobson-200-1200'],
+}
+
+describe('recommendation matrix', () => {
+  it('matches the reviewed picks for every combination of answers', () => {
+    for (const a of allAnswers) {
+      const ids = recommend(a).map((r) => r.telescope.id)
+      expect(ids, `${a.location}/${a.target}/${a.ease}`).toEqual(EXPECTED[`${a.location}/${a.target}/${a.ease}`])
+    }
+  })
+
+  it('has only the best pick and alternatives', () => {
+    for (const a of allAnswers) {
+      const roles = recommend(a).map((r) => r.role)
+      expect(roles[0]).toBe('best')
+      for (const r of roles.slice(1)) expect(r).toBe('alternative')
+    }
+  })
+
+  it('never shows small simple refractors to someone who is ready to tinker on dark skies', () => {
+    for (const location of ['yard', 'car'] as LocationId[]) {
+      for (const target of TARGETS) {
+        for (const r of recommend({ location, target, ease: 'tinker' })) {
+          expect(r.telescope.design, `${location}/${target}`).not.toBe('refractor')
+        }
+      }
+    }
+  })
+
+  it('never puts a refractor among the picks when tinkering, whatever the place', () => {
+    for (const a of allAnswers.filter((x) => x.ease === 'tinker')) {
+      for (const r of recommend(a)) expect(r.telescope.design, JSON.stringify(a)).not.toBe('refractor')
+    }
+  })
+
+  it('gives tinkerers at least as much aperture as easy mode for the same place and target', () => {
+    for (const location of LOCATIONS) {
+      for (const target of TARGETS) {
+        const easy = recommend({ location, target, ease: 'easy' })[0].telescope.aperture
+        const tinker = recommend({ location, target, ease: 'tinker' })[0].telescope.aperture
+        expect(tinker, `${location}/${target}`).toBeGreaterThanOrEqual(easy)
+      }
+    }
+  })
+
+  it('keeps heavy telescopes off the balcony', () => {
+    for (const a of allAnswers.filter((x) => x.location === 'balcony')) {
+      for (const r of recommend(a)) expect(r.telescope.ratings.portability, JSON.stringify(a)).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it('gives deep-sky seekers on dark skies a big mirror when they tinker', () => {
+    for (const location of ['yard', 'car'] as LocationId[]) {
+      expect(recommend({ location, target: 'deep', ease: 'tinker' })[0].telescope.aperture).toBeGreaterThanOrEqual(200)
+    }
+  })
+
+  it('gives the Moon and planets a high-contrast instrument in easy mode', () => {
+    for (const location of LOCATIONS) {
+      expect(recommend({ location, target: 'moon', ease: 'easy' })[0].telescope.ratings.planetary).toBe(5)
+    }
+  })
+
+  it('differs between easy and tinker wherever the place allows a bigger mirror', () => {
+    for (const location of ['yard', 'car'] as LocationId[]) {
+      for (const target of TARGETS) {
+        const easy = recommend({ location, target, ease: 'easy' })[0].telescope.id
+        const tinker = recommend({ location, target, ease: 'tinker' })[0].telescope.id
+        expect(easy, `${location}/${target}`).not.toBe(tinker)
+      }
+    }
   })
 })

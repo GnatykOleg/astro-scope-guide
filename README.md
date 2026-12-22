@@ -6,7 +6,7 @@ Live site: <https://gnatykoleg.github.io/astro-scope-guide/>
 
 ## Features
 
-- **Telescope finder.** A three-question wizard (location, target, setup complexity) that recommends up to three telescopes (best pick, alternative and, when the best one is expensive, a much cheaper starter) from a catalog of nine, with photos, pros and cons, weight, approximate prices (USD, dated), a "what to buy extra" list, reasons why the other models were not chosen, and a side-by-side comparison of any two telescopes.
+- **Telescope finder.** A three-question wizard (location, target, setup complexity) that recommends one or two telescopes (best pick and an alternative; “no collimation” excludes Newtonians and Dobsonians, “ready to tinker” favours larger apertures) from a catalog of nine, with photos, pros and cons, weight, a "what to buy extra" list, reasons why the other models were not chosen, and a side-by-side comparison of any two telescopes.
 - **Eyepiece simulator.** A circular eyepiece view on canvas: stars by limiting magnitude, real photos of the Moon (with phases), Jupiter, Saturn, M31, M42, M13, M45, the Double Cluster and M57 drawn at their true angular size. Controls for aperture, focal length, eyepiece focal length and type, Barlow lens, Bortle sky class (also by city), seeing and dark adaptation, plus sky drift for an untracked mount. Shareable links, saved presets and keyboard shortcuts.
 - **What's up tonight.** Ephemerides for a chosen city and date (via `astronomy-engine`): altitude and best time for the Moon, planets and deep-sky objects, with a warning when the Moon interferes. It also shows the average night cloud cover from the free [Open-Meteo](https://open-meteo.com) forecast (only the city coordinates are sent; the city list is Ukrainian cities only) and links to Windy and the light pollution map.
 - **Guides.** Where to start, a first-night checklist, collimation steps (text only), a categorized glossary with an alphabetical index and search, a list of useful external resources (Windy, Light Pollution Map, Clear Outside, Stellarium Web and more). A footer with an auto-updating year links to the sources/licenses page, a methodology page (formulas, data sources, limits of accuracy) and an issue form; a scroll-to-top button helps on long pages.
@@ -35,7 +35,7 @@ Playwright runs a desktop and a mobile profile. `npm run test:e2e:headed` and `n
 - `src/App.tsx` — header with tabs, language and night-mode switches, shared simulator state, hash routing (`#/`, `#/recommender`, `#/simulator`, `#/tonight`, `#/learn`, `#/sources`)
 - `src/components/` — one component per file (home, recommender, simulator controls and viewport, tonight page, guides)
 - `src/lib/` — optics formulas, the recommendation engine, the sky renderer, the ephemeris helper, URL and `localStorage` persistence
-- `src/data/` — telescope catalog, sky objects and photo credits, prices, cities, glossary
+- `src/data/` — telescope catalog, sky objects and photo credits, cities, glossary
 - `src/i18n/` — translation helpers and `en.ts`, the English dictionary
 - `public/` — WebP photos (`sky/`, `telescopes/`), PWA manifest and service worker, social preview image
 - `e2e/` — Playwright specs
@@ -46,8 +46,12 @@ Ukrainian is the source language: strings are written in Ukrainian in the code a
 
 ## Photos and data
 
-All photos come from Wikimedia Commons under free licenses only (CC0, CC BY, CC BY-SA, public domain); the credit is shown next to each photo and listed on the sources page. A unit test checks that every referenced file exists, has a license and is not orphaned. Telescope prices, weights, city Bortle classes and the angular scale of some images are estimates and are labeled as such in the interface.
+All photos come from Wikimedia Commons under free licenses only (CC0, CC BY, CC BY-SA, public domain); the credit is shown next to each photo and listed on the sources page. A unit test checks that every referenced file exists, has a license and is not orphaned. Telescope weights, city Bortle classes and the angular scale of some images are estimates and are labeled as such in the interface.
 
 ## Deployment
 
 Pushes to `main` run lint, unit tests and Playwright, then deploy to GitHub Pages. Pull requests run the checks only. The Vite `base` is set to `/astro-scope-guide/` when `GITHUB_ACTIONS` is defined.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The photos in `public/sky/` and `public/telescopes/` are not covered by it: each keeps its own free license from Wikimedia Commons (see the sources page in the app).

@@ -15,8 +15,7 @@ import {
   X,
   Zap,
 } from 'lucide-react'
-import { currentLocale, msg } from '../i18n/translate'
-import { PRICES, PRICES_AS_OF } from '../data/prices'
+import { msg } from '../i18n/translate'
 import { TELESCOPES, type Telescope } from '../data/telescopes'
 import { TelescopeCompare } from './TelescopeCompare'
 import { InfoTip } from './InfoTip'
@@ -93,7 +92,7 @@ function ResultCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className={`mb-1 text-xs font-medium uppercase tracking-wider ${best ? 'text-indigo-300' : 'text-slate-400'}`}>
-            {rec.role === 'best' ? t('Найкраще підходить вам') : rec.role === 'starter' ? t('Недорогий старт') : t('Альтернатива')}
+            {rec.role === 'best' ? t('Найкраще підходить вам') : t('Альтернатива')}
           </div>
           <h3 className="text-xl font-semibold">{t(tel.name)}</h3>
           <p className="mt-1 text-sm text-slate-400">{t(tel.summary)}</p>
@@ -120,14 +119,6 @@ function ResultCard({
         <Chip>{t(tel.type)}</Chip>
       </div>
       <p className="mt-2 text-sm text-slate-400">
-        {t('Орієнтовна ціна: ≈ ${from} – ${to}', {
-          from: PRICES[tel.id].from.toLocaleString(currentLocale()),
-          to: PRICES[tel.id].to.toLocaleString(currentLocale()),
-        })}
-        <span className="text-slate-400"> {t('({year}; залежить від комплектації та магазину)', { year: t(PRICES_AS_OF) })}</span>
-      </p>
-
-      <p className="mt-1 text-sm text-slate-400">
         {t('Вага з монтуванням ≈ {kg} кг, труба {cm} см.', { kg: tel.weightKg, cm: tel.lengthCm })}
       </p>
 

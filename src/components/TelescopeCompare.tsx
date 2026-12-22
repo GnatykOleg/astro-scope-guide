@@ -1,5 +1,4 @@
 import { useId, useState } from 'react'
-import { PRICES } from '../data/prices'
 import { DESIGN_LABELS, TELESCOPES, type Telescope } from '../data/telescopes'
 import { msg, tr } from '../i18n/translate'
 import { focalRatio } from '../lib/optics'
@@ -13,7 +12,6 @@ interface Row {
   better?: 'high' | 'low'
 }
 
-const price = (tel: Telescope) => PRICES[tel.id]
 
 const ROWS: Row[] = [
   { label: msg('Апертура'), value: (tel) => tel.aperture, show: (tel) => `${tel.aperture} ${tr('мм')}`, better: 'high' },
@@ -26,7 +24,6 @@ const ROWS: Row[] = [
   { label: msg('Глибокий космос'), value: (tel) => tel.ratings.deepSky, show: (tel) => `${tel.ratings.deepSky} / 5`, better: 'high' },
   { label: msg('Місяць і планети'), value: (tel) => tel.ratings.planetary, show: (tel) => `${tel.ratings.planetary} / 5`, better: 'high' },
   { label: msg('Простота (без юстування)'), value: (tel) => tel.ratings.ease, show: (tel) => `${tel.ratings.ease} / 5`, better: 'high' },
-  { label: msg('Орієнтовна ціна'), value: (tel) => price(tel).from, show: (tel) => `$${price(tel).from}–${price(tel).to}`, better: 'low' },
 ]
 
 /** Side-by-side table of any two catalog telescopes; the better value of each row is highlighted. */
@@ -92,7 +89,7 @@ export function TelescopeCompare({ initial }: { initial: [string, string] }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-slate-400">{t('Зеленим позначено кращий показник у рядку. Ціни орієнтовні, див. вище. Оцінки «x / 5» — наша суб’єктивна експертна оцінка, а не вимірювання.')}</p>
+      <p className="mt-3 text-xs text-slate-400">{t('Зеленим позначено кращий показник у рядку. Оцінки «x / 5» — наша суб’єктивна експертна оцінка, а не вимірювання.')}</p>
     </section>
   )
 }

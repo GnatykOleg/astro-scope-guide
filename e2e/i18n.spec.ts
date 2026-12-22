@@ -52,7 +52,7 @@ test('English mode: learn sections, quiz results and comparison are fully transl
   expect(await pageText(page)).not.toMatch(CYRILLIC)
 })
 
-test('English mode formats prices and tonight times in English', async ({ page }) => {
+test('English mode shows tonight times and city names in English', async ({ page }) => {
   await page.goto('/#/tonight')
   await switchTo(page, 'en')
   await page.getByLabel('Date', { exact: true }).fill('2026-12-21')

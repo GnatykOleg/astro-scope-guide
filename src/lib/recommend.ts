@@ -1,5 +1,4 @@
-import { PRICES } from '../data/prices'
-import { TELESCOPES, type Target, type Telescope } from '../data/telescopes'
+import { TELESCOPES, needsCollimation, type Target, type Telescope } from '../data/telescopes'
 import { msg, tr } from '../i18n/translate'
 import { limitingMagnitude, type TelescopePreset } from './optics'
 
@@ -12,7 +11,7 @@ export interface Answers {
   ease: EaseId
 }
 
-export type RecommendationRole = 'best' | 'alternative' | 'starter'
+export type RecommendationRole = 'best' | 'alternative'
 
 export interface Recommendation {
   role: RecommendationRole
@@ -39,8 +38,12 @@ const LOCATIONS: Record<LocationId, { bortle: number; hint: string }> = {
   },
 }
 
-function targetScore(t: Telescope, target: Target): number {
-  if (target === 'moon') return t.ratings.planetary
+/** 0 at 100 mm, 1 at 250 mm; smaller scopes may go slightly below zero. */
+const apertureBonus = (t: Telescope) => Math.min(1, (t.aperture - 100) / 150)
+
+function targetScore(t: Telescope, target: Target, ease: EaseId): number {
+  // on planets a bigger mirror resolves more, which a tinkerer is ready to pay for with collimation
+  if (target === 'moon') return t.ratings.planetary + (ease === 'tinker' ? Math.max(0, apertureBonus(t)) : 0)
   if (target === 'deep') return t.ratings.deepSky
   return (t.ratings.planetary + t.ratings.deepSky) / 2
 }
@@ -54,9 +57,14 @@ function locationScore(t: Telescope, location: LocationId): number {
 
 function easeScore(t: Telescope, ease: EaseId): number {
   if (ease === 'easy') return t.ratings.ease
-  // willing to tinker means every telescope is acceptable; simpler ones keep a small edge
-  return 3.5 + t.ratings.ease * 0.3
+  // willing to tinker: simplicity no longer matters, so aperture (light and detail) decides
+  return 3 + 2 * apertureBonus(t)
 }
+
+/** «Grab and look» means no collimation at all, so mirrors that need it fall far behind. */
+const COLLIMATION_PENALTY = 0.55
+/** A tinkerer wants power: telescopes under 100 mm of aperture are rarely what they are after. */
+const SMALL_FOR_TINKER_PENALTY = 0.85
 
 /** Heavy telescopes are impractical where there is no room or the scope must be carried far. */
 function practicality(t: Telescope, location: LocationId): number {
@@ -95,7 +103,7 @@ function buildReasons(t: Telescope, a: Answers): string[] {
 
   if (a.ease === 'easy') {
     reasons.push(
-      t.ratings.ease >= 4
+      !needsCollimation(t)
         ? tr('Зазвичай не потребує юстування: дістав, навів і дивишся.')
         : tr('Потребує юстування (кілька хвилин раз на кілька виїздів) — це компроміс заради більшої апертури.'),
     )
@@ -111,25 +119,17 @@ function buildReasons(t: Telescope, a: Answers): string[] {
 const rankAll = (answers: Answers) =>
   TELESCOPES.map((t) => {
     const raw =
-      targetScore(t, answers.target) * 3 + locationScore(t, answers.location) * 2 + easeScore(t, answers.ease) * 2
-    return { t, score: raw * practicality(t, answers.location) }
+      targetScore(t, answers.target, answers.ease) * 3 + locationScore(t, answers.location) * 2 + easeScore(t, answers.ease) * 2
+    const noCollimation = answers.ease === 'easy' && needsCollimation(t) ? COLLIMATION_PENALTY : 1
+    const small = answers.ease === 'tinker' && t.aperture < 100 ? SMALL_FOR_TINKER_PENALTY : 1
+    return { t, score: raw * practicality(t, answers.location) * noCollimation * small }
   }).sort((x, y) => y.score - x.score)
 
 type Scored = ReturnType<typeof rankAll>
 
 const isPicked = (scored: Scored, index: number) => index < 2 && scored[index].score >= scored[0].score * 0.8
 
-/**
- * When the best pick is expensive, also offers the cheapest sensible way to start.
- * Prices never affect the ranking; they only decide whether this extra card is shown.
- */
-function findStarter(scored: Scored): Scored[number] | undefined {
-  const top = PRICES[scored[0].t.id]
-  if (top.from < 250) return undefined
-  return scored.find((s, i) => !isPicked(scored, i) && PRICES[s.t.id].to <= top.from * 0.4)
-}
-
-const isShown = (scored: Scored, index: number) => isPicked(scored, index) || scored[index] === findStarter(scored)
+const isShown = (scored: Scored, index: number) => isPicked(scored, index)
 
 export interface Rejection {
   telescope: Telescope
@@ -142,7 +142,7 @@ function rejectionReason(t: Telescope, best: Telescope, a: Answers, match: numbe
   if (a.location === 'balcony' && t.ratings.portability <= 2) return tr('Громіздкий для балкона: важко виносити й ніде зберігати.')
   if (a.target === 'deep' && t.ratings.deepSky <= 2) return tr('Для галактик і туманностей замало апертури чи надто довгий фокус.')
   if (a.target === 'moon' && t.ratings.planetary <= 3) return tr('На Місяці й планетах поступається варіантам із вищим контрастом.')
-  if (a.ease === 'easy' && t.ratings.ease <= 3) return tr('Потребує юстування або налаштування, а ви хочете «дістав і дивись».')
+  if (a.ease === 'easy' && needsCollimation(t)) return tr('Потребує юстування або налаштування, а ви хочете «дістав і дивись».')
   if (t.aperture < best.aperture * 0.8) return tr('Менша апертура ({a} мм проти {b} мм): менше світла й деталей.', { a: t.aperture, b: best.aperture })
   return tr('За сукупністю ваших відповідей трохи поступається ({match}% проти {best}%).', { match, best: bestMatch })
 }
@@ -166,14 +166,12 @@ export function recommend(answers: Answers): Recommendation[] {
   const scored = rankAll(answers)
 
   const picks = scored.filter((_, i) => isPicked(scored, i)).map((s, i) => ({ ...s, role: (i === 0 ? 'best' : 'alternative') as RecommendationRole }))
-  const starter = findStarter(scored)
-  if (starter) picks.push({ ...starter, role: 'starter' })
 
   return picks.map(({ t, score, role }) => ({
     role,
     telescope: t,
     match: Math.min(99, Math.round((score / MAX_SCORE) * 100)),
-    reasons: role === 'starter' ? [tr('Недорогий старт: коштує в кілька разів менше за головну рекомендацію, тож можна спершу переконатися, що хобі вам до душі.'), ...buildReasons(t, answers)] : buildReasons(t, answers),
+    reasons: buildReasons(t, answers),
     preset: { aperture: t.aperture, focalLength: t.focalLength, bortle: loc.bortle },
     bortleHint: tr(loc.hint),
     limitingMag: limitingMagnitude(t.aperture, loc.bortle),

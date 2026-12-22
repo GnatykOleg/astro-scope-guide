@@ -18,7 +18,7 @@ test('no mentions of budget or hryvnia in the recommender', async ({ page }) => 
   await expect(page.locator('#panel-recommender')).not.toContainText(/ваш бюджет|₴|грн/i)
 })
 
-test('cards: 1-3 telescopes, USD price with year, photo loaded with credit', async ({ page }) => {
+test('cards: 1-3 telescopes without prices, photo loaded with credit', async ({ page }) => {
   await answerQuiz(page)
   const cards = page.locator('article')
   const n = await cards.count()
@@ -26,8 +26,7 @@ test('cards: 1-3 telescopes, USD price with year, photo loaded with credit', asy
   expect(n).toBeLessThanOrEqual(3)
   for (let i = 0; i < n; i++) {
     const card = cards.nth(i)
-    await expect(card).toContainText(/Орієнтовна ціна: ≈ \$\d+/)
-    await expect(card).toContainText('2026')
+    await expect(card).not.toContainText(/ціна|\$\d|USD|₴/i)
     const img = card.locator('figure > img')
     // lazy images load only when scrolled near
     await img.scrollIntoViewIfNeeded()

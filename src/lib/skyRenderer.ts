@@ -145,6 +145,32 @@ export function ensureSkyImage(images: SkyImages, id: SkyObjectId, onLoad: () =>
 }
 
 const featherCache = new WeakMap<HTMLImageElement, HTMLCanvasElement>()
+const edgeFadeCache = new WeakMap<HTMLImageElement, HTMLCanvasElement>()
+
+/** Copy of the photo that fades only the outer margin, so stars near the sides of wide fields stay. */
+function edgeFaded(img: HTMLImageElement): HTMLCanvasElement {
+  const cached = edgeFadeCache.get(img)
+  if (cached) return cached
+  const c = document.createElement('canvas')
+  c.width = img.naturalWidth
+  c.height = img.naturalHeight
+  const o = c.getContext('2d')
+  if (o) {
+    o.drawImage(img, 0, 0)
+    o.globalCompositeOperation = 'destination-in'
+    for (const horizontal of [true, false]) {
+      const g = horizontal ? o.createLinearGradient(0, 0, c.width, 0) : o.createLinearGradient(0, 0, 0, c.height)
+      g.addColorStop(0, 'rgba(0,0,0,0)')
+      g.addColorStop(0.08, 'rgba(0,0,0,1)')
+      g.addColorStop(0.92, 'rgba(0,0,0,1)')
+      g.addColorStop(1, 'rgba(0,0,0,0)')
+      o.fillStyle = g
+      o.fillRect(0, 0, c.width, c.height)
+    }
+  }
+  edgeFadeCache.set(img, c)
+  return c
+}
 
 /** Copy of the photo with soft transparent edges so rectangular crops do not show on the sky. */
 function feathered(img: HTMLImageElement): HTMLCanvasElement {
@@ -174,7 +200,7 @@ interface PhotoOptions {
   /** CSS filter that mutes the photo; the eye sees paler colors than a camera */
   look: string
   /** Fade the edges (for crops whose background is not black) */
-  feather?: boolean
+  feather?: boolean | 'edges'
   /** Blur from diffraction and over-magnification, canvas pixels */
   blurPx: number
 }
@@ -197,7 +223,7 @@ function drawPhoto(
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
   ctx.filter = blurPx > 0.3 ? `${look} blur(${blurPx.toFixed(2)}px)` : look
-  ctx.drawImage(feather ? feathered(img) : img, c - w / 2, c - h / 2, w, h)
+  ctx.drawImage(feather === 'edges' ? edgeFaded(img) : feather ? feathered(img) : img, c - w / 2, c - h / 2, w, h)
   ctx.restore()
 }
 
@@ -353,12 +379,12 @@ export function drawSky(
     }
     case 'm45': {
       const v = visibility(sb ?? 11.6, s)
-      drawPhoto(ctx, images.m45, photo?.widthArcmin ?? 125, pxAm, c, { alpha: v * 0.9, look: 'grayscale(0.8) brightness(0.9)', blurPx, feather: true })
+      drawPhoto(ctx, images.m45, photo?.widthArcmin ?? 125, pxAm, c, { alpha: v * 0.9, look: 'grayscale(0.8) contrast(1.5) brightness(0.9)', blurPx, feather: 'edges' })
       break
     }
     case 'dc': {
       const v = visibility(sb ?? 12.7, s)
-      drawPhoto(ctx, images.dc, photo?.widthArcmin ?? 200, pxAm, c, { alpha: v, look: 'grayscale(0.5)', blurPx, feather: true })
+      drawPhoto(ctx, images.dc, photo?.widthArcmin ?? 200, pxAm, c, { alpha: v, look: 'grayscale(0.5)', blurPx, feather: 'edges' })
       break
     }
     case 'm57': {
